@@ -1,0 +1,291 @@
+/* design/color-options.html의 B~F(다크), H~L(화이트). A와 G는 app.css, theme-light.css 그대로. */
+
+:root[data-palette="b"] {
+  --bg: #0A1A24;
+  --surface: #132B3A;
+  --surface-2: #233A48;
+  --surface-3: #304654;
+  --border: #394E5B;
+  --border-strong: #8BA6B4;
+  --text: #F2FBFF;
+  --text-2: #B9D6E4;
+  --placeholder: #B9D6E4;
+  --disabled-text: #B9D6E4;
+  --disabled-bg: #233A48;
+  --accent: #4FD1E8;
+  --accent-2: #49C3D9;
+  --accent-text: #4FD1E8;
+  --on-accent: #04222A;
+  --success: #8BE39A;
+  --accent-soft: #1A3F4F;
+  --success-soft: #1F3D44;
+}
+:root[data-palette="b"], :root[data-palette="b"] body { background: #060E14; }
+:root[data-palette="b"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(79, 209, 232, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="b"] .card-hero { border-color: #2B6D80; background: linear-gradient(145deg, #1B4252 0%, #132B3A 60%, #1D3A42 100%); }
+:root[data-palette="b"] .focus { background: radial-gradient(90% 55% at 50% 35%, #153743 0%, var(--bg) 75%); }
+:root[data-palette="b"] .tabbar { background: #0E222F; }
+:root[data-palette="b"] .btn-primary { box-shadow: 0 8px 22px rgba(79, 209, 232, 0.25); }
+:root[data-palette="b"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(79, 209, 232, 0.22); }
+:root[data-palette="b"] .check .icon { color: #0A1A24; }
+
+:root[data-palette="c"] {
+  --bg: #0F1A14;
+  --surface: #1A2B22;
+  --surface-2: #293930;
+  --surface-3: #36463D;
+  --border: #3F4E45;
+  --border-strong: #8FA494;
+  --text: #F3F9F1;
+  --text-2: #BCD3C1;
+  --placeholder: #BCD3C1;
+  --disabled-text: #BCD3C1;
+  --disabled-bg: #293930;
+  --accent: #B8E068;
+  --accent-2: #ABD160;
+  --accent-text: #B8E068;
+  --on-accent: #152000;
+  --success: #6FE3C1;
+  --accent-soft: #2D412A;
+  --success-soft: #223D32;
+}
+:root[data-palette="c"], :root[data-palette="c"] body { background: #080E0B; }
+:root[data-palette="c"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(184, 224, 104, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="c"] .card-hero { border-color: #59733E; background: linear-gradient(145deg, #30442C 0%, #1A2B22 60%, #213A2F 100%); }
+:root[data-palette="c"] .focus { background: radial-gradient(90% 55% at 50% 35%, #2A3A21 0%, var(--bg) 75%); }
+:root[data-palette="c"] .tabbar { background: #14221B; }
+:root[data-palette="c"] .btn-primary { box-shadow: 0 8px 22px rgba(184, 224, 104, 0.25); }
+:root[data-palette="c"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(184, 224, 104, 0.22); }
+:root[data-palette="c"] .check .icon { color: #0F1A14; }
+
+:root[data-palette="d"] {
+  --bg: #1C0F17;
+  --surface: #2D1A26;
+  --surface-2: #3C2935;
+  --surface-3: #483641;
+  --border: #513F4A;
+  --border-strong: #AE94A0;
+  --text: #FFF5F8;
+  --text-2: #E0C3D0;
+  --placeholder: #E0C3D0;
+  --disabled-text: #E0C3D0;
+  --disabled-bg: #3C2935;
+  --accent: #FF8FB1;
+  --accent-2: #EF84A4;
+  --accent-text: #FF8FB1;
+  --on-accent: #33000F;
+  --success: #FFD37A;
+  --accent-soft: #462837;
+  --success-soft: #422C2E;
+}
+:root[data-palette="d"], :root[data-palette="d"] body { background: #0F080D; }
+:root[data-palette="d"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(255, 143, 177, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="d"] .card-hero { border-color: #81495E; background: linear-gradient(145deg, #4A2A39 0%, #2D1A26 60%, #3E292D 100%); }
+:root[data-palette="d"] .focus { background: radial-gradient(90% 55% at 50% 35%, #402330 0%, var(--bg) 75%); }
+:root[data-palette="d"] .tabbar { background: #24141E; }
+:root[data-palette="d"] .btn-primary { box-shadow: 0 8px 22px rgba(255, 143, 177, 0.25); }
+:root[data-palette="d"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(255, 143, 177, 0.22); }
+:root[data-palette="d"] .check .icon { color: #1C0F17; }
+
+:root[data-palette="e"] {
+  --bg: #17110D;
+  --surface: #291F18;
+  --surface-2: #382E27;
+  --surface-3: #453B34;
+  --border: #4D443D;
+  --border-strong: #AA9B8C;
+  --text: #FFF8F0;
+  --text-2: #DCCBB9;
+  --placeholder: #DCCBB9;
+  --disabled-text: #DCCBB9;
+  --disabled-bg: #382E27;
+  --accent: #FFA45C;
+  --accent-2: #EE9855;
+  --accent-text: #FFA45C;
+  --on-accent: #2A1200;
+  --success: #A8DB7A;
+  --accent-soft: #432F20;
+  --success-soft: #363222;
+}
+:root[data-palette="e"], :root[data-palette="e"] body { background: #0D0907; }
+:root[data-palette="e"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(255, 164, 92, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="e"] .card-hero { border-color: #7F5433; background: linear-gradient(145deg, #473222 0%, #291F18 60%, #332E20 100%); }
+:root[data-palette="e"] .focus { background: radial-gradient(90% 55% at 50% 35%, #3C291A 0%, var(--bg) 75%); }
+:root[data-palette="e"] .tabbar { background: #201812; }
+:root[data-palette="e"] .btn-primary { box-shadow: 0 8px 22px rgba(255, 164, 92, 0.25); }
+:root[data-palette="e"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(255, 164, 92, 0.22); }
+:root[data-palette="e"] .check .icon { color: #17110D; }
+
+:root[data-palette="f"] {
+  --bg: #130F22;
+  --surface: #221B3A;
+  --surface-2: #312A48;
+  --surface-3: #3E3754;
+  --border: #46405B;
+  --border-strong: #9C93B9;
+  --text: #F8F5FF;
+  --text-2: #CCC2EA;
+  --placeholder: #CCC2EA;
+  --disabled-text: #CCC2EA;
+  --disabled-bg: #312A48;
+  --accent: #B69CFF;
+  --accent-2: #A990EF;
+  --accent-text: #B69CFF;
+  --on-accent: #160A3A;
+  --success: #6EE7C8;
+  --accent-soft: #342A52;
+  --success-soft: #2A2F48;
+}
+:root[data-palette="f"], :root[data-palette="f"] body { background: #0A0813; }
+:root[data-palette="f"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(182, 156, 255, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="f"] .card-hero { border-color: #5D4F89; background: linear-gradient(145deg, #372D56 0%, #221B3A 60%, #282B45 100%); }
+:root[data-palette="f"] .focus { background: radial-gradient(90% 55% at 50% 35%, #2D2645 0%, var(--bg) 75%); }
+:root[data-palette="f"] .tabbar { background: #1A152E; }
+:root[data-palette="f"] .btn-primary { box-shadow: 0 8px 22px rgba(182, 156, 255, 0.25); }
+:root[data-palette="f"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(182, 156, 255, 0.22); }
+:root[data-palette="f"] .check .icon { color: #130F22; }
+
+:root[data-palette="h"] {
+  --bg: #EFF6FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF0F1;
+  --surface-3: #DFE2E4;
+  --border: #D6D9DC;
+  --border-strong: #728591;
+  --text: #0C2230;
+  --text-2: #3B5566;
+  --placeholder: #3B5566;
+  --disabled-text: #3B5566;
+  --disabled-bg: #EEF0F1;
+  --accent: #0A6A85;
+  --accent-2: #095B72;
+  --accent-text: #0A6A85;
+  --on-accent: #FFFFFF;
+  --success: #17693A;
+  --accent-soft: #E2EDF0;
+  --success-soft: #E8F0EB;
+}
+:root[data-palette="h"], :root[data-palette="h"] body { background: #DFE7EC; }
+:root[data-palette="h"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(10, 106, 133, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="h"] .card-hero { border-color: #9DC3CE; background: linear-gradient(145deg, #DDEAEE 0%, #FFFFFF 60%, #ECF3EF 100%); }
+:root[data-palette="h"] .focus { background: radial-gradient(90% 55% at 50% 35%, #CAE0E7 0%, var(--bg) 75%); }
+:root[data-palette="h"] .tabbar { background: #FFFFFF; }
+:root[data-palette="h"] .btn-primary { box-shadow: 0 8px 22px rgba(10, 106, 133, 0.25); }
+:root[data-palette="h"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(10, 106, 133, 0.22); }
+:root[data-palette="h"] .check .icon { color: #FFFFFF; }
+
+:root[data-palette="i"] {
+  --bg: #F1F7EE;
+  --surface: #FFFFFF;
+  --surface-2: #EEF0EF;
+  --surface-3: #E0E2E1;
+  --border: #D7DAD8;
+  --border-strong: #75857D;
+  --text: #13231A;
+  --text-2: #40564A;
+  --placeholder: #40564A;
+  --disabled-text: #40564A;
+  --disabled-bg: #EEF0EF;
+  --accent: #2F6B2A;
+  --accent-2: #285C24;
+  --accent-text: #2F6B2A;
+  --on-accent: #FFFFFF;
+  --success: #0A6B58;
+  --accent-soft: #E6EDE5;
+  --success-soft: #E6F0EE;
+}
+:root[data-palette="i"], :root[data-palette="i"] body { background: #E1E8DF; }
+:root[data-palette="i"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(47, 107, 42, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="i"] .card-hero { border-color: #ACC4AA; background: linear-gradient(145deg, #E2EAE1 0%, #FFFFFF 60%, #EBF3F2 100%); }
+:root[data-palette="i"] .focus { background: radial-gradient(90% 55% at 50% 35%, #D2E1CF 0%, var(--bg) 75%); }
+:root[data-palette="i"] .tabbar { background: #FFFFFF; }
+:root[data-palette="i"] .btn-primary { box-shadow: 0 8px 22px rgba(47, 107, 42, 0.25); }
+:root[data-palette="i"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(47, 107, 42, 0.22); }
+:root[data-palette="i"] .check .icon { color: #FFFFFF; }
+
+:root[data-palette="j"] {
+  --bg: #FBF1F4;
+  --surface: #FFFFFF;
+  --surface-2: #F0EEEF;
+  --surface-3: #E3E0E2;
+  --border: #DBD7D9;
+  --border-strong: #8B7781;
+  --text: #2A1220;
+  --text-2: #5E4250;
+  --placeholder: #5E4250;
+  --disabled-text: #5E4250;
+  --disabled-bg: #F0EEEF;
+  --accent: #A8285A;
+  --accent-2: #90224D;
+  --accent-text: #A8285A;
+  --on-accent: #FFFFFF;
+  --success: #7A5200;
+  --accent-soft: #F5E5EB;
+  --success-soft: #F2EEE6;
+}
+:root[data-palette="j"], :root[data-palette="j"] body { background: #ECE1E5; }
+:root[data-palette="j"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(168, 40, 90, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="j"] .card-hero { border-color: #DCA9BD; background: linear-gradient(145deg, #F3E1E8 0%, #FFFFFF 60%, #F4F1EB 100%); }
+:root[data-palette="j"] .focus { background: radial-gradient(90% 55% at 50% 35%, #EED1DB 0%, var(--bg) 75%); }
+:root[data-palette="j"] .tabbar { background: #FFFFFF; }
+:root[data-palette="j"] .btn-primary { box-shadow: 0 8px 22px rgba(168, 40, 90, 0.25); }
+:root[data-palette="j"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(168, 40, 90, 0.22); }
+:root[data-palette="j"] .check .icon { color: #FFFFFF; }
+
+:root[data-palette="k"] {
+  --bg: #F9F4EE;
+  --surface: #FFFFFF;
+  --surface-2: #F0EFEE;
+  --surface-3: #E3E1E0;
+  --border: #DAD8D6;
+  --border-strong: #887B71;
+  --text: #241810;
+  --text-2: #5A483A;
+  --placeholder: #5A483A;
+  --disabled-text: #5A483A;
+  --disabled-bg: #F0EFEE;
+  --accent: #A84B0C;
+  --accent-2: #90400A;
+  --accent-text: #A84B0C;
+  --on-accent: #FFFFFF;
+  --success: #2F6B1F;
+  --accent-soft: #F5E9E2;
+  --success-soft: #EAF0E9;
+}
+:root[data-palette="k"], :root[data-palette="k"] body { background: #EAE5DE; }
+:root[data-palette="k"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(168, 75, 12, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="k"] .card-hero { border-color: #DCB79E; background: linear-gradient(145deg, #F3E6DD 0%, #FFFFFF 60%, #EEF3ED 100%); }
+:root[data-palette="k"] .focus { background: radial-gradient(90% 55% at 50% 35%, #ECD9CA 0%, var(--bg) 75%); }
+:root[data-palette="k"] .tabbar { background: #FFFFFF; }
+:root[data-palette="k"] .btn-primary { box-shadow: 0 8px 22px rgba(168, 75, 12, 0.25); }
+:root[data-palette="k"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(168, 75, 12, 0.22); }
+:root[data-palette="k"] .check .icon { color: #FFFFFF; }
+
+:root[data-palette="l"] {
+  --bg: #F4F2FC;
+  --surface: #FFFFFF;
+  --surface-2: #EFEFF1;
+  --surface-3: #E1E0E4;
+  --border: #D8D7DC;
+  --border-strong: #7D7792;
+  --text: #1B1433;
+  --text-2: #4A4268;
+  --placeholder: #4A4268;
+  --disabled-text: #4A4268;
+  --disabled-bg: #EFEFF1;
+  --accent: #5B3FC4;
+  --accent-2: #4E36A9;
+  --accent-text: #5B3FC4;
+  --on-accent: #FFFFFF;
+  --success: #0B6B55;
+  --accent-soft: #EBE8F8;
+  --success-soft: #E7F0EE;
+}
+:root[data-palette="l"], :root[data-palette="l"] body { background: #E5E2EE; }
+:root[data-palette="l"] .app { background: radial-gradient(120% 45% at 100% 0%, rgba(91, 63, 196, 0.12), transparent 70%), var(--bg); }
+:root[data-palette="l"] .card-hero { border-color: #BDB2E7; background: linear-gradient(145deg, #E8E4F7 0%, #FFFFFF 60%, #EBF3F1 100%); }
+:root[data-palette="l"] .focus { background: radial-gradient(90% 55% at 50% 35%, #DCD5F3 0%, var(--bg) 75%); }
+:root[data-palette="l"] .tabbar { background: #FFFFFF; }
+:root[data-palette="l"] .btn-primary { box-shadow: 0 8px 22px rgba(91, 63, 196, 0.25); }
+:root[data-palette="l"] .journey .current .dot { box-shadow: 0 0 0 4px rgba(91, 63, 196, 0.22); }
+:root[data-palette="l"] .check .icon { color: #FFFFFF; }
