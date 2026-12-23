@@ -1,0 +1,59 @@
+/* design/app.css는 그대로 두고, 앱에서만 필요한 보완 */
+a.btn { text-decoration: none; }
+a.btn-primary { color: var(--on-accent); }
+a.btn:not(.btn-primary) { color: var(--text); }
+h1, h2 { outline: none; }
+.boot { padding: 48px 16px; text-align: center; color: var(--text-2); }
+.prewrap { white-space: pre-wrap; }
+.spacer { width: var(--touch); }
+.center-chips { justify-content: center; }
+.top-warning { flex: none; align-items: center; margin: calc(8px + env(safe-area-inset-top)) var(--pad) 0; }
+.toast-error { border-color: var(--urgent); background: var(--urgent-soft); }
+.toast-error .icon { color: var(--urgent); }
+.segment > button { font-size: .9375rem; white-space: nowrap; }
+.app-header .btn-icon { flex: none; }
+/* 스크롤 영역의 자식이 눌려 잘리지 않게 */
+.app-body > * { flex-shrink: 0; }
+/* color-scheme: dark에서 아이콘이 이미 밝으므로 반전하지 않는다 */
+.input[type="time"]::-webkit-calendar-picker-indicator { filter: none; }
+/* 기도 모드: 내용만 스크롤하고 버튼은 아래에 고정 */
+.focus { overflow: hidden; }
+.focus > * { flex: none; }
+.focus > .focus-main { flex: 1 1 0; min-height: 0; overflow-y: auto; justify-content: flex-start; }
+.focus-main > * { flex: none; max-width: 100%; }
+.focus-main > :first-child { margin-top: auto; }
+.focus-main > :last-child { margin-bottom: auto; }
+
+/* 테마 고르기 */
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.theme-option { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-m); background: var(--surface); color: var(--text); font-size: .9375rem; font-weight: 700; text-align: left; }
+.theme-option[aria-pressed="true"] { border: 3px solid var(--text); padding: 6px 8px; font-weight: 800; }
+.theme-option[aria-pressed="true"]::after { content: "\2713"; margin-left: auto; font-weight: 900; }
+.theme-swatch { display: flex; align-items: center; justify-content: center; gap: 3px; flex: none; width: 40px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--r-s); }
+.theme-swatch i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, .6); }
+
+/* 오늘 화면 머리글의 앱 이름과 부제 */
+.app-header .brand { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+.app-header .brand strong { font-size: 1rem; font-weight: 800; color: var(--text); }
+.boot strong { font-size: 1.5rem; color: var(--text); }
+
+/* 앱 표지 (cover.js) */
+.cover { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 32px 24px calc(32px + env(safe-area-inset-bottom)); text-align: center; cursor: pointer; background: radial-gradient(120% 70% at 50% 18%, var(--accent-soft), transparent 70%), var(--bg); color: var(--text); transition: opacity .4s ease; }
+.cover-out { opacity: 0; pointer-events: none; }
+.cover p { margin: 0; }
+.cover-mark { width: 132px; height: 132px; margin-bottom: 18px; border-radius: 30px; overflow: hidden; box-shadow: 0 18px 48px rgba(0,0,0,.35), 0 0 60px rgba(255,200,87,.18); animation: cover-breathe 3.6s ease-in-out infinite; }
+.cover-mark img { display: block; width: 100%; height: 100%; }
+.cover-title { font-size: 3rem; font-weight: 900; letter-spacing: -.03em; line-height: 1.15; }
+.cover-sub { font-size: 1.125rem; font-weight: 600; color: var(--text-2); }
+.cover-verse { margin-top: 36px !important; font-size: 1rem; font-weight: 700; }
+.cover-verse span { display: block; margin-top: 4px; font-size: .875rem; font-weight: 500; color: var(--text-2); }
+.cover-hint { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); font-size: .875rem; color: var(--text-2); }
+@keyframes cover-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .cover, .cover-mark { animation: none; transition: none; } }
+
+/* 소개 화면 */
+.about-mark { align-self: center; width: 104px; height: 104px; border-radius: 24px; }
+.about-title { font-size: 2.25rem; font-weight: 900; letter-spacing: -.03em; }
+.about-list { margin: 8px 0; padding-left: 20px; line-height: 1.9; }
+.card.about-hero { display: flex; flex-direction: column; align-items: stretch; text-align: center; }
+.about-list { list-style: disc; }

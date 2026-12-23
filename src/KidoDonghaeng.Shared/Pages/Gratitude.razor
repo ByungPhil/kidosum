@@ -1,0 +1,43 @@
+@page "/gratitude"
+@inherits LivePage
+@inject PrayerStore Store
+
+<header class="app-header">
+    <a class="btn btn-icon btn-ghost" href="me" aria-label="뒤로"><Icon Name="back" /></a>
+    <h1>감사 되돌아보기</h1>
+</header>
+<main class="app-body stack">
+    @{
+        var records = Store.Data.Prayers
+            .SelectMany(p => p.Entries.Where(e => e.Type != EntryType.News).Select(e => (Prayer: p, Entry: e)))
+            .OrderByDescending(x => x.Entry.At)
+            .GroupBy(x => (x.Entry.At.LocalDateTime.Year, x.Entry.At.LocalDateTime.Month))
+            .ToList();
+    }
+    @if (records.Count == 0)
+    {
+        <div class="empty">
+            <Icon Name="heart" Class="icon-l" />
+            <p class="title">아직 모인 기록이 없습니다</p>
+            <p class="meta">기도제목에 응답이나 감사를 남기면 여기에 모입니다.</p>
+        </div>
+    }
+    @foreach (var month in records)
+    {
+        <div class="section-head"><h2>@(month.Key.Year)년 @(month.Key.Month)월</h2><span class="meta">@(month.Count())개</span></div>
+        @foreach (var (prayer, entry) in month)
+        {
+            <a class="card" href="@($"prayers/{prayer.Id}")" @key="entry.Id">
+                <div class="row between">
+                    <StatusBadge Status="@(entry.Type == EntryType.Answer ? PrayerStatus.Answered : PrayerStatus.Thanks)" />
+                    <span class="meta">@Format.Date(entry.At)</span>
+                </div>
+                <p class="title">@prayer.Title</p>
+                @if (entry.Text.Length > 0)
+                {
+                    <p class="prewrap">@entry.Text</p>
+                }
+            </a>
+        }
+    }
+</main>

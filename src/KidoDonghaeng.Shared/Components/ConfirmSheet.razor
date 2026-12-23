@@ -1,0 +1,25 @@
+<Sheet Label="@Title" Role="alertdialog" OnClose="OnCancel">
+    <h2 class="title">@Title</h2>
+    <p class="meta">@Message</p>
+    <div class="btn-row">
+        <button class="btn" data-autofocus @onclick="OnCancel">취소</button>
+        <button class="btn btn-danger" disabled="@_busy" @onclick="Confirm"><Icon Name="trash" />삭제</button>
+    </div>
+</Sheet>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+
+    private bool _busy;
+
+    private async Task Confirm()
+    {
+        if (_busy) return;
+        _busy = true;
+        try { await OnConfirm.InvokeAsync(); }
+        finally { _busy = false; }
+    }
+}

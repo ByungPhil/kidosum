@@ -1,0 +1,21 @@
+<span class="badge @Css"><Icon Name="@IconName" Class="icon-s" />@Format.Status(Status)</span>
+
+@code {
+    [Parameter, EditorRequired] public PrayerStatus Status { get; set; }
+
+    private string Css => Status switch
+    {
+        PrayerStatus.Praying => "badge-praying",
+        PrayerStatus.Answered => "badge-answered",
+        PrayerStatus.Thanks => "badge-thanks",
+        _ => "badge-archived"
+    };
+
+    private string IconName => Status switch
+    {
+        PrayerStatus.Praying => "flame",
+        PrayerStatus.Answered => "check",
+        PrayerStatus.Thanks => "heart",
+        _ => "archive"
+    };
+}

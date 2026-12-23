@@ -1,0 +1,65 @@
+@page "/prayers"
+@inherits LivePage
+@inject PrayerStore Store
+@inject ListState View
+
+<header class="app-header"><h1>내 기도</h1></header>
+<main class="app-body stack has-fab">
+    @if (Store.Data.Prayers.Count == 0)
+    {
+        <div class="empty">
+            <Icon Name="journal" Class="icon-l" />
+            <p class="title">첫 기도제목을 적어 보세요</p>
+            <p class="meta">로그인 없이 이 기기에 저장됩니다.</p>
+            <a class="btn btn-primary" href="prayers/new"><Icon Name="plus" />기도제목 쓰기</a>
+        </div>
+    }
+    else
+    {
+        <label class="sr-only" for="q">기도제목 검색</label>
+        <input class="input" id="q" type="search" placeholder="제목·내용·대상자로 검색" @bind="View.Query" @bind:event="oninput" />
+        <div class="segment" role="tablist">
+            @foreach (var s in Enum.GetValues<PrayerStatus>())
+            {
+                <button role="tab" aria-selected="@(View.Status == s ? "true" : "false")" @onclick="() => View.Status = s">
+                    @Format.Status(s) @Store.Data.Prayers.Count(p => p.Status == s)
+                </button>
+            }
+        </div>
+        <div class="chips chips-scroll" role="group" aria-label="분류">
+            <button class="chip" aria-pressed="@(View.Category is null ? "true" : "false")" @onclick="() => View.Category = null">전체</button>
+            @foreach (var c in Categories.All)
+            {
+                <button class="chip" aria-pressed="@(View.Category == c ? "true" : "false")" @onclick="() => View.Category = c">@c</button>
+            }
+        </div>
+
+        var items = PrayerRules.Filter(Store.Data.Prayers, View.Status, View.Category, View.Query).ToList();
+        @if (items.Count == 0)
+        {
+            <div class="empty"><Icon Name="search" Class="icon-l" /><p class="title">해당하는 기도제목이 없습니다</p></div>
+        }
+        @foreach (var p in items)
+        {
+            <a class="card @(p.Status == PrayerStatus.Answered ? "card-answered" : null)" href="@($"prayers/{p.Id}")" @key="p.Id">
+                <div class="row between">
+                    <StatusBadge Status="p.Status" />
+                    <span class="badge badge-scope"><Icon Name="lock" Class="icon-s" />나만</span>
+                </div>
+                <p class="title">@p.Title</p>
+                <p class="meta">@p.Category · @(PrayerRules.DayNumber(p, Store.Today))일째 · @Format.Days(p.Days) · @LastPrayed(p)</p>
+            </a>
+        }
+    }
+</main>
+<a class="btn btn-primary fab" href="prayers/new"><Icon Name="plus" />새 기도</a>
+<TabBar />
+
+@code {
+    private string LastPrayed(Prayer p)
+    {
+        if (p.PrayedOn.Count == 0) return "아직 기도 기록 없음";
+        var last = p.PrayedOn.Max();
+        return "마지막 기도 " + (last == Store.Today ? "오늘" : last == Store.Today.AddDays(-1) ? "어제" : Format.Date(last));
+    }
+}

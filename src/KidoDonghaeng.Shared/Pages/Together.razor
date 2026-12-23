@@ -1,0 +1,53 @@
+@page "/together"
+@inject ToastService Toast
+
+<header class="app-header"><h1>함께</h1><SampleBadge /></header>
+<main class="app-body stack">
+    <div class="notice"><Icon Name="info" /><span><strong>샘플 화면</strong>입니다. 실제 사람이나 모임이 아니며, 눌러도 전송되지 않습니다.</span></div>
+    <div class="chips chips-scroll" role="group" aria-label="모임">
+        @foreach (var g in Groups)
+        {
+            <button class="chip" aria-pressed="@(_group == g ? "true" : "false")" @onclick="() => _group = g">@g</button>
+        }
+    </div>
+    @foreach (var item in Samples.Where(s => s.Group == _group))
+    {
+        var done = _done.Contains(item.Name);
+        <article class="card @(item.Answered ? "card-answered" : null)" @key="item.Name">
+            <div class="row">
+                <span class="avatar">@item.Name[..1]</span>
+                <div class="grow"><p class="title">@item.Name</p><p class="meta">@item.Where (가상의 예시)</p></div>
+                <StatusBadge Status="@(item.Answered ? PrayerStatus.Answered : PrayerStatus.Praying)" />
+            </div>
+            <p>@item.Text</p>
+            <button class="btn btn-block" aria-pressed="@(done ? "true" : "false")" @onclick="() => Toggle(item.Name)">
+                <Icon Name="@(done ? "check" : "heart")" />@(item.Answered ? "함께 감사해요" : done ? "기도했어요" : "함께 기도할게요")
+            </button>
+        </article>
+    }
+</main>
+<TabBar />
+
+@code {
+    private sealed record Sample(string Group, string Name, string Where, string Text, bool Answered);
+
+    private static readonly string[] Groups = ["다락방", "동역자", "가족", "교회"];
+
+    private static readonly Sample[] Samples =
+    [
+        new("다락방", "김○○ 집사", "3다락방 · 2일 전", "이직을 준비하고 있습니다. 바른 길을 분별하도록 기도해 주세요.", false),
+        new("다락방", "익명", "3다락방 · 어제", "검사 결과가 좋게 나왔어요. 함께 기도해 주셔서 감사합니다.", true),
+        new("동역자", "이○○ 성도", "기도 동역자 · 오늘", "말씀 앞에 머무는 아침을 지키도록 기도해 주세요.", false),
+        new("가족", "엄마(예시)", "가족 · 3일 전", "가족이 함께 예배하는 시간이 회복되도록 기도해요.", false),
+        new("교회", "청년부(예시)", "교회 · 1일 전", "겨울 수련회가 안전하게 진행되도록 기도해 주세요.", false),
+    ];
+
+    private readonly HashSet<string> _done = [];
+    private string _group = "다락방";
+
+    private void Toggle(string name)
+    {
+        if (!_done.Remove(name)) _done.Add(name);
+        Toast.Show("샘플이라 전송되지 않습니다");
+    }
+}

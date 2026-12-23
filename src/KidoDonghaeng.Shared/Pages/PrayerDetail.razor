@@ -1,0 +1,222 @@
+@page "/prayers/{Id:guid}"
+@inherits LivePage
+@inject PrayerStore Store
+@inject ToastService Toast
+@inject NavigationManager Nav
+
+@{ var p = Store.Find(Id); }
+<header class="app-header">
+    <a class="btn btn-icon btn-ghost" href="prayers" aria-label="뒤로"><Icon Name="back" /></a>
+    <h1>기도 여정</h1>
+    @if (p is not null)
+    {
+        <a class="btn btn-icon" href="@($"prayers/{Id}/edit")" aria-label="수정"><Icon Name="edit" /></a>
+        <button class="btn btn-icon btn-danger" aria-label="삭제" @onclick="() => _confirmDelete = true"><Icon Name="trash" /></button>
+    }
+</header>
+<main class="app-body stack-l">
+    @if (p is null)
+    {
+        <div class="empty"><p class="title">기도제목을 찾을 수 없습니다</p><a class="btn" href="prayers">목록으로</a></div>
+    }
+    else
+    {
+        _shown = Store.Today;
+        var prayedToday = p.PrayedOn.Contains(_shown);
+        <section class="stack">
+            <div class="row-wrap">
+                <StatusBadge Status="p.Status" />
+                <span class="badge badge-scope"><Icon Name="lock" Class="icon-s" />나만</span>
+                <span class="meta">@p.Category · @(PrayerRules.DayNumber(p, Store.Today))일째 · @Format.Days(p.Days)</span>
+            </div>
+            <p class="title-xl">@p.Title</p>
+            @if (p.Target.Length > 0)
+            {
+                <p class="meta">대상: @p.Target</p>
+            }
+            @if (p.Content.Length > 0)
+            {
+                <p class="prewrap">@p.Content</p>
+            }
+        </section>
+
+        var steps = Steps(p);
+        var lastDone = Array.FindLastIndex(steps, s => s.Done);
+        var current = lastDone + 1;
+        <ol class="journey" aria-label="여정 단계">
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                var step = steps[i];
+                var isCurrent = p.Status != PrayerStatus.Archived && i == current;
+                <li class="@(step.Done ? "done" : isCurrent ? "current" : null)" aria-current="@(isCurrent ? "step" : null)">
+                    <span class="dot">
+                        @if (step.Done) { <Icon Name="check" Class="icon-s" /> } else { @(i + 1) }
+                    </span>
+                    @step.Name<small>@(step.Done ? "완료" : isCurrent ? "지금" : i < lastDone ? "건너뜀" : "예정")</small>
+                </li>
+            }
+        </ol>
+
+        @if (p.Status == PrayerStatus.Archived)
+        {
+            <button class="btn btn-block" @onclick="() => Toast.TryAsync(() => Store.RestoreAsync(Id), DoneRestore)"><Icon Name="archive" />보관 해제</button>
+        }
+        else
+        {
+            <div class="btn-row">
+                <button class="btn" @onclick="() => OpenSheet(EntryType.News)"><Icon Name="news" />소식 추가</button>
+                @if (p.Status == PrayerStatus.Praying)
+                {
+                    <button class="btn btn-success" @onclick="() => OpenSheet(EntryType.Answer)"><Icon Name="check" />응답 기록</button>
+                }
+                else
+                {
+                    <button class="btn btn-success" @onclick="() => OpenSheet(EntryType.Thanks)"><Icon Name="heart" />감사 기록</button>
+                }
+            </div>
+        }
+
+        <ol class="timeline">
+            <li class="tl-item request">
+                <span class="tl-dot"><Icon Name="send" /></span>
+                <div class="tl-content"><header><strong>요청</strong><span>@Format.Date(p.CreatedAt)</span></header><p>기도를 시작했어요.</p></div>
+            </li>
+            @if (p.PrayedOn.Count > 0)
+            {
+                <li class="tl-item">
+                    <span class="tl-dot"><Icon Name="heart" /></span>
+                    <div class="tl-content"><header><strong>함께 기도</strong><span>마지막 @Format.Date(p.PrayedOn.Max())</span></header><p>내가 @(p.PrayedOn.Count)일 기도했어요.</p></div>
+                </li>
+            }
+            @foreach (var e in p.Entries.OrderBy(e => e.At))
+            {
+                <li class="tl-item @EntryCss(e.Type)" @key="e.Id">
+                    <span class="tl-dot"><Icon Name="@EntryIcon(e.Type)" /></span>
+                    <div class="tl-content">
+                        <header><strong>@Format.Entry(e.Type)</strong><span>@Format.Date(e.At)</span></header>
+                        @if (e.Text.Length > 0)
+                        {
+                            <p class="prewrap">@e.Text</p>
+                        }
+                    </div>
+                </li>
+            }
+            @if (p.Status != PrayerStatus.Archived)
+            {
+                @if (p.Entries.All(e => e.Type != EntryType.Answer) && p.Status == PrayerStatus.Praying)
+                {
+                    <li class="tl-item upcoming"><span class="tl-dot"><Icon Name="check" /></span><div class="tl-content"><header><strong>응답</strong><span>예정</span></header><p class="meta">응답을 받으면 기록해 주세요.</p></div></li>
+                }
+                @if (p.Entries.All(e => e.Type != EntryType.Thanks))
+                {
+                    <li class="tl-item upcoming"><span class="tl-dot"><Icon Name="heart" /></span><div class="tl-content"><header><strong>감사</strong><span>예정</span></header><p class="meta">감사 고백으로 여정을 마무리해요.</p></div></li>
+                }
+            }
+        </ol>
+
+        @if (p.Status == PrayerStatus.Praying)
+        {
+            <button class="btn btn-block" aria-pressed="@(prayedToday ? "true" : "false")" @onclick="() => Toggle(!prayedToday)">
+                <Icon Name="@(prayedToday ? "check" : "heart")" />@(prayedToday ? "오늘 기도했어요" : "기도했어요")
+            </button>
+            <a class="btn btn-primary btn-l btn-block" href="@($"focus/{Id}")"><Icon Name="play" />이 제목으로 기도</a>
+        }
+        else if (p.Status != PrayerStatus.Archived)
+        {
+            <button class="btn btn-block" @onclick="() => Toast.TryAsync(() => Store.ReopenAsync(Id), DoneReopen)"><Icon Name="flame" />다시 기도중으로</button>
+        }
+        @if (p.Status != PrayerStatus.Archived)
+        {
+            <button class="btn btn-ghost btn-block" @onclick="() => Toast.TryAsync(() => Store.ArchiveAsync(Id), DoneArchive)"><Icon Name="archive" />보관하기</button>
+        }
+    }
+</main>
+
+@if (_sheet is { } type && p is not null)
+{
+    <Sheet Label="여정에 남기기" OnClose="() => _sheet = null">
+            <div class="row between">
+                <h2 class="title" id="sheet-title">여정에 남기기</h2>
+                <button class="btn btn-icon btn-ghost" aria-label="닫기" @onclick="() => _sheet = null"><Icon Name="close" /></button>
+            </div>
+            <div class="chips">
+                @foreach (var t in Enum.GetValues<EntryType>())
+                {
+                    <button class="chip" aria-pressed="@(type == t ? "true" : "false")" @onclick="() => _sheet = t">@Format.Entry(t)</button>
+                }
+            </div>
+            <div class="field">
+                <label class="label" for="memo">내용@(type == EntryType.News ? " (필수)" : "")</label>
+                <textarea class="textarea" id="memo" data-autofocus maxlength="1000" placeholder="@Placeholder(type)" @bind="_memo" @bind:event="oninput"></textarea>
+            </div>
+            <button class="btn btn-primary btn-l btn-block" disabled="@(_busy || (type == EntryType.News && string.IsNullOrWhiteSpace(_memo)))" @onclick="() => SaveEntry(type)">
+                <Icon Name="check" />@(Format.Entry(type))@(type == EntryType.News ? "으로" : type == EntryType.Answer ? "으로" : "로") 기록
+            </button>
+    </Sheet>
+}
+
+@if (_confirmDelete && p is not null)
+{
+    <ConfirmSheet Title="이 기도제목을 삭제할까요?" Message="기록한 여정도 함께 지워지며 되돌릴 수 없습니다. 달력의 기도한 날은 남습니다."
+                  OnCancel="() => _confirmDelete = false" OnConfirm="Delete" />
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private const string DoneRestore = "보관을 해제했습니다";
+    private const string DoneReopen = "다시 기도중으로 바꿨습니다";
+    private const string DoneArchive = "보관했습니다";
+
+    private EntryType? _sheet;
+    private string _memo = "";
+    private bool _busy, _confirmDelete;
+    private DateOnly _shown;
+
+    private static (string Name, bool Done)[] Steps(Prayer p) =>
+    [
+        ("요청", true),
+        ("함께 기도", p.PrayedOn.Count > 0),
+        ("중간 소식", p.Entries.Any(e => e.Type == EntryType.News)),
+        ("응답", p.Entries.Any(e => e.Type == EntryType.Answer)),
+        ("감사", p.Entries.Any(e => e.Type == EntryType.Thanks)),
+    ];
+
+    private static string EntryCss(EntryType t) => t switch { EntryType.News => "news", EntryType.Answer => "answered", _ => "thanks" };
+    private static string EntryIcon(EntryType t) => t switch { EntryType.News => "news", EntryType.Answer => "check", _ => "heart" };
+
+    private static string Placeholder(EntryType t) => t switch
+    {
+        EntryType.News => "어떤 소식이 있나요?",
+        EntryType.Answer => "어떤 응답을 받았나요?",
+        _ => "감사한 마음을 적어 보세요"
+    };
+
+    private void OpenSheet(EntryType type)
+    {
+        _memo = "";
+        _sheet = type;
+    }
+
+    private async Task SaveEntry(EntryType type)
+    {
+        if (_busy) return;
+        _busy = true;
+        if (await Toast.TryAsync(() => Store.AddEntryAsync(Id, type, _memo), $"{Format.Entry(type)} 기록을 남겼습니다"))
+            _sheet = null;
+        _busy = false;
+    }
+
+    private async Task Toggle(bool prayed)
+    {
+        var recorded = false;
+        if (!await Toast.TryAsync(async () => recorded = await Store.SetPrayedAsync(Id, prayed, _shown))) return;
+        Toast.Show(!recorded ? "날짜가 바뀌어 화면을 새로 고쳤습니다" : prayed ? "기도했어요로 기록했습니다" : "기록을 취소했습니다");
+    }
+
+    private async Task Delete()
+    {
+        if (await Toast.TryAsync(() => Store.DeletePrayerAsync(Id), "삭제했습니다"))
+            Nav.NavigateTo("prayers", replace: true);
+    }
+}

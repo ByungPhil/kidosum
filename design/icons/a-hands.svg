@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="512" cy="430" r="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B3261"/><stop offset=".55" stop-color="#181D36"/><stop offset="1" stop-color="#0F1220"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="200" x2="0" y2="840" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#FFC857"/><stop offset="1" stop-color="#FF9F52"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="540" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC857" stop-opacity=".55"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(-51.2 -51.2) scale(1.1)">
+<path fill="#FFF0C2" d="M512 108 Q524 160 576 172 Q524 184 512 236 Q500 184 448 172 Q500 160 512 108 Z"/>
+<g id="hand">
+  <path fill="url(#gold)" d="M498 290 C498 244 446 238 432 282 L366 508 C354 550 346 578 322 616 L276 688 L412 824 L466 752 C490 720 498 692 498 648 Z"/>
+  <path fill="none" stroke="#C4762F" stroke-width="18" stroke-linecap="round" d="M482 668 C448 622 430 576 446 488"/>
+  <path fill="#F4F6FF" stroke="#F4F6FF" stroke-width="20" stroke-linejoin="round" d="M270 716 L386 832 L352 866 L236 750 Z"/>
+</g>
+<use href="#hand" transform="translate(1024 0) scale(-1 1)"/>
+  </g>
+</svg>

@@ -1,0 +1,102 @@
+﻿@page "/about"
+@inject IJSRuntime Js
+@inject ToastService Toast
+
+<header class="app-header"><h1>소개</h1></header>
+<main class="app-body stack">
+    <section class="card card-hero about-hero stack">
+        <img class="about-mark" src="_content/KidoDonghaeng.Shared/mark.svg" alt="" />
+        <p class="about-title">기도숨</p>
+        <p class="title">하나님과 나누는 대화</p>
+        <p class="meta">“쉬지 말고 기도하라” · 데살로니가전서 5:17</p>
+        <button class="btn btn-primary btn-l btn-block" @onclick="ShowCover">표지 보기</button>
+    </section>
+
+    <fieldset class="field">
+        <legend class="label">화면 테마</legend>
+        @foreach (var (group, items) in ThemeGroups)
+        {
+            <p class="meta">@group</p>
+            <div class="theme-grid">
+                @foreach (var item in items)
+                {
+                    <button type="button" class="theme-option" aria-pressed="@(_theme == item.Id ? "true" : "false")" @onclick="() => SetThemeAsync(item.Id)">
+                        <span class="theme-swatch" style="background:@item.Background" aria-hidden="true"><i style="background:@item.Card"></i><i style="background:@item.Accent"></i></span>
+                        <span>@item.Name</span>
+                    </button>
+                }
+            </div>
+        }
+        <div class="chips center-chips">
+            <button type="button" class="chip" aria-pressed="@(_theme == "system" ? "true" : "false")" @onclick='() => SetThemeAsync("system")'>기기 설정 따름</button>
+        </div>
+        <p class="help">기기가 어두운 모드면 밤하늘 골드, 밝은 모드면 아침 햇살을 씁니다.</p>
+    </fieldset>
+
+    <article class="card">
+        <p class="title">왜 ‘기도숨’인가요</p>
+        <p>기도는 영혼의 호흡입니다. 숨 쉬듯 늘 하나님과 대화하도록 돕고 싶다는 마음을 담았습니다.</p>
+    </article>
+
+    <article class="card">
+        <p class="title">지금 할 수 있는 것</p>
+        <ul class="about-list">
+            <li>기도제목을 적고 응답과 감사를 남기기</li>
+            <li>시간을 정해 기도하고 기도한 날 기록하기</li>
+            <li>원하는 색상 테마 고르기</li>
+        </ul>
+    </article>
+
+    <article class="card">
+        <p class="title">준비 중인 것</p>
+        <ul class="about-list">
+            <li>다락방과 함께하는 기도 나눔</li>
+            <li>선교지 기도편지</li>
+        </ul>
+        <p class="meta">‘함께’와 ‘선교지’ 화면은 지금은 샘플입니다.</p>
+    </article>
+</main>
+<TabBar />
+
+@code {
+    private string _theme = "a";
+
+    private sealed record Theme(string Id, string Name, string Background, string Card, string Accent);
+
+    private static readonly (string Group, Theme[] Items)[] ThemeGroups =
+    [
+        ("다크",
+        [
+            new("a", "밤하늘 골드", "#0F1220", "#1B2033", "#FFC857"),
+            new("b", "새벽 바다", "#0A1A24", "#132B3A", "#4FD1E8"),
+            new("c", "감람나무 숲", "#0F1A14", "#1A2B22", "#B8E068"),
+            new("d", "포도원", "#1C0F17", "#2D1A26", "#FF8FB1"),
+            new("e", "따뜻한 촛불", "#17110D", "#291F18", "#FFA45C"),
+            new("f", "보랏빛 은혜", "#130F22", "#221B3A", "#B69CFF"),
+        ]),
+        ("화이트",
+        [
+            new("g", "아침 햇살", "#F3F4F9", "#FFFFFF", "#FFC24D"),
+            new("h", "맑은 하늘", "#EFF6FA", "#FFFFFF", "#0A6A85"),
+            new("i", "새싹", "#F1F7EE", "#FFFFFF", "#2F6B2A"),
+            new("j", "들꽃 장미", "#FBF1F4", "#FFFFFF", "#A8285A"),
+            new("k", "따뜻한 아침", "#F9F4EE", "#FFFFFF", "#A84B0C"),
+            new("l", "라일락", "#F4F2FC", "#FFFFFF", "#5B3FC4"),
+        ]),
+    ];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _theme = await Js.InvokeAsync<string>("kidoTheme.get");
+        StateHasChanged();
+    }
+
+    private async Task SetThemeAsync(string value)
+    {
+        if (await Js.InvokeAsync<bool>("kidoTheme.set", value)) _theme = value;
+        else Toast.Show("테마를 저장하지 못했습니다.", true);
+    }
+
+    private async Task ShowCover() => await Js.InvokeVoidAsync("kidoCover.show");
+}

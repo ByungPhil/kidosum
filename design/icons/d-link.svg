@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="512" cy="430" r="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B3261"/><stop offset=".55" stop-color="#181D36"/><stop offset="1" stop-color="#0F1220"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="200" x2="0" y2="840" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#FFC857"/><stop offset="1" stop-color="#FF9F52"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="540" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC857" stop-opacity=".55"/><stop offset="1" stop-color="#FFC857" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(-51.2 -51.2) scale(1.1)">
+<g transform="translate(512 546) scale(1.1) translate(-512 -516)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><path fill="none" stroke="#000" stroke-width="124" d="M706 536 A137 137 0 0 0 512 342 L420 434"/></mask>
+  <path mask="url(#cut)" stroke="url(#gold)" stroke-width="80" d="M512 730 L318 536 A137 137 0 0 1 512 342 L604 434"/>
+  <path stroke="#F4F6FF" stroke-width="80" d="M512 730 L706 536 A137 137 0 0 0 512 342 L420 434"/>
+</g>
+<path fill="#FFF0C2" d="M512 128 Q523 189 584 200 Q523 211 512 272 Q501 211 440 200 Q501 189 512 128 Z"/>
+  </g>
+</svg>

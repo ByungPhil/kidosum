@@ -1,0 +1,157 @@
+@page "/reminders"
+@inherits LivePage
+@inject ReminderSync Sync
+@inject PrayerStore Store
+@inject ToastService Toast
+@inject INotificationService Notifications
+
+<header class="app-header">
+    <a class="btn btn-icon btn-ghost" href="@(From == "today" ? "" : "me")" aria-label="뒤로"><Icon Name="back" /></a>
+    <h1>기도 알림</h1>
+</header>
+<main class="app-body stack-l">
+    <div class="notice notice-warn"><Icon Name="@(Notifications.IsSupported ? "info" : "alert")" /><span>@Notifications.Notice</span></div>
+    @if (Sync.Failed)
+    {
+        <div class="notice notice-warn" role="alert"><Icon Name="alert" /><span>@Sync.Last!.Message</span></div>
+    }
+
+    @foreach (var r in Store.Data.Reminders.OrderBy(r => r.Time))
+    {
+        @if (_draft?.Id != r.Id)
+        {
+            <section class="card" @key="r.Id">
+                <div class="row between">
+                    <div class="grow"><p class="title">@r.Title · @r.Time.ToString("HH':'mm")</p><p class="meta">@(r.Days.Count == 0 ? "요일 없음" : Format.Days(r.Days))</p></div>
+                    <button class="switch" role="switch" aria-checked="@(r.Enabled ? "true" : "false")" aria-label="@($"{r.Title} 알림")" @onclick="() => ToggleAsync(r)">
+                        <span>@(r.Enabled ? "켜짐" : "꺼짐")</span><span class="switch-track"></span>
+                    </button>
+                </div>
+                @if (r.Enabled && Sync.Failed)
+                {
+                    <p class="error"><Icon Name="alert" Class="icon-s" />예약되지 않아 울리지 않습니다.</p>
+                }
+                <button class="btn btn-block" @onclick="() => Edit(r)"><Icon Name="edit" />시간·요일 바꾸기</button>
+            </section>
+        }
+        else
+        {
+            @Editor(false)
+        }
+    }
+
+    @if (_draft is not null && Store.Data.Reminders.All(r => r.Id != _draft.Id))
+    {
+        @Editor(true)
+    }
+    else if (_draft is null)
+    {
+        <button class="btn btn-block" @onclick="Add"><Icon Name="plus" />알림 추가</button>
+    }
+</main>
+
+@if (_deleting is { } target)
+{
+    <ConfirmSheet Title="이 알림을 삭제할까요?" Message="@target.Title" OnCancel="() => _deleting = null" OnConfirm="Delete" />
+}
+
+@code {
+    private Reminder? _draft;
+    private Reminder? _deleting;
+    private string _time = "";
+    private bool _busy;
+
+    [SupplyParameterFromQuery] public string? From { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Notifications.IsSupported || Store.IsReadOnly) return;
+        await Sync.RunAsync(Store.Data.Reminders, askPermission: false, replaceAll: false);
+    }
+
+    private RenderFragment Editor(bool isNew) => @<section class="card">
+        <label class="label" for="rname">알림 이름</label>
+        <input class="input" id="rname" maxlength="20" placeholder="예: 아침 기도" @bind="_draft!.Title" />
+        <label class="label" for="rtime">알림 시각</label>
+        <input class="input input-time" id="rtime" type="time" value="@_time" @onchange="e => _time = e.Value?.ToString() ?? string.Empty" />
+        <DayPicker Days="_draft!.Days" Label="반복 요일" />
+        <div class="row between">
+            <span class="label">알림 사용</span>
+            <button class="switch" role="switch" aria-label="알림 사용" aria-checked="@(_draft!.Enabled ? "true" : "false")" @onclick="() => _draft!.Enabled = !_draft.Enabled">
+                <span>@(_draft!.Enabled ? "켜짐" : "꺼짐")</span><span class="switch-track"></span>
+            </button>
+        </div>
+        <button class="btn btn-primary btn-block" disabled="@_busy" @onclick="Save"><Icon Name="check" />저장</button>
+        <div class="btn-row">
+            <button class="btn" @onclick="() => _draft = null">취소</button>
+            @if (!isNew)
+            {
+                <button class="btn btn-danger" @onclick="() => _deleting = _draft"><Icon Name="trash" />삭제</button>
+            }
+        </div>
+    </section>;
+
+    private void Add() => Edit(new Reminder { Title = "아침 기도", Days = [.. Enum.GetValues<DayOfWeek>()], Enabled = true });
+
+    private void Edit(Reminder r)
+    {
+        _draft = Copy(r);
+        _time = r.Time.ToString("HH':'mm");
+    }
+
+    private static Reminder Copy(Reminder r) => new() { Id = r.Id, Title = r.Title, Time = r.Time, Days = [.. r.Days], Enabled = r.Enabled };
+
+    private async Task Save()
+    {
+        if (_busy || _draft is not { } draft) return;
+        if (!TimeOnly.TryParse(_time, System.Globalization.CultureInfo.InvariantCulture, out var time))
+        {
+            Toast.Show("알림 시각을 입력해 주세요.", true);
+            return;
+        }
+        draft.Time = time;
+        _busy = true;
+        try
+        {
+            if (!await Toast.TryAsync(() => Store.SaveReminderAsync(draft))) return;
+            if (_draft == draft) _draft = null;
+            await ApplyAsync(draft.Enabled);
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task ToggleAsync(Reminder r)
+    {
+        if (_busy) return;
+        var copy = Copy(r);
+        copy.Enabled = !copy.Enabled;
+        _busy = true;
+        try
+        {
+            if (await Toast.TryAsync(() => Store.SaveReminderAsync(copy)))
+                await ApplyAsync(copy.Enabled);
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task Delete()
+    {
+        if (_busy || _deleting is not { } target) return;
+        _busy = true;
+        try
+        {
+            if (!await Toast.TryAsync(() => Store.DeleteReminderAsync(target.Id))) return;
+            _deleting = null;
+            _draft = null;
+            await ApplyAsync(false);
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task ApplyAsync(bool askPermission)
+    {
+        var result = await Sync.RunAsync(Store.Data.Reminders, askPermission, replaceAll: true);
+        Toast.Show(!Notifications.IsSupported ? "저장했습니다. 알림은 울리지 않습니다"
+            : result.Ok ? result.Message : "저장했지만 알림은 예약되지 않았습니다", Notifications.IsSupported && !result.Ok);
+    }
+}

@@ -1,0 +1,66 @@
+@page "/me"
+@inherits LivePage
+@inject ReminderSync Sync
+@inject PrayerStore Store
+
+@{
+    var days = PrayerRules.PrayedDays(Store.Data);
+    var month = new DateOnly(Store.Today.Year, Store.Today.Month, 1).AddMonths(_offset);
+}
+<header class="app-header"><h1>나</h1></header>
+<main class="app-body stack-l">
+    <div class="stats">
+        <div class="stat"><strong>@days.Count</strong>기도한 날</div>
+        <div class="stat"><strong>@Count(EntryType.Answer)</strong>응답</div>
+        <div class="stat"><strong>@Count(EntryType.Thanks)</strong>감사</div>
+    </div>
+    <section class="card">
+        <div class="row between">
+            <button class="btn btn-icon" aria-label="이전 달" @onclick="() => _offset--"><Icon Name="back" /></button>
+            <h2 class="title">@(month.Year)년 @(month.Month)월</h2>
+            <button class="btn btn-icon" aria-label="다음 달" disabled="@(_offset >= 0)" @onclick="() => _offset++"><Icon Name="next" /></button>
+        </div>
+        <p class="meta">✓ 기도한 날 · 노란 테두리는 오늘</p>
+        <div class="calendar">
+            @foreach (var d in Enum.GetValues<DayOfWeek>())
+            {
+                <span class="head">@Format.Day(d)</span>
+            }
+            @for (var i = 0; i < (int)month.DayOfWeek; i++)
+            {
+                <span></span>
+            }
+            @for (var i = 0; i < DateTime.DaysInMonth(month.Year, month.Month); i++)
+            {
+                var date = month.AddDays(i);
+                var prayed = days.Contains(date);
+                <span class="date @(prayed ? "prayed" : null) @(date == Store.Today ? "today" : null)"
+                      title="@($"{Format.Date(date)}{(date == Store.Today ? " (오늘)" : "")}{(prayed ? " 기도함" : "")}")">@date.Day</span>
+            }
+        </div>
+    </section>
+    <div class="list">
+        <a class="list-item" href="reminders"><Icon Name="bell" /><span class="grow"><strong>기도 알림</strong><span>@ReminderSummary</span></span><Icon Name="next" /></a>
+        <a class="list-item" href="gratitude"><Icon Name="heart" /><span class="grow"><strong>감사 되돌아보기</strong><span>응답과 감사 모아 보기</span></span><Icon Name="next" /></a>
+        <div class="list-item"><Icon Name="lock" /><span class="grow"><strong>화면 잠금</strong><span>다음 단계에서 제공</span></span><span class="badge badge-archived">준비 중</span></div>
+    </div>
+    <p class="meta center">기도 기록은 이 기기에만 저장됩니다.</p>
+</main>
+<TabBar />
+
+@code {
+    private int _offset;
+
+    private int Count(EntryType type) => Store.Data.Prayers.Count(p => p.Entries.Any(e => e.Type == type));
+
+    private string ReminderSummary
+    {
+        get
+        {
+            var on = Store.Data.Reminders.Where(r => r.Enabled).OrderBy(r => r.Time).ToList();
+            if (on.Count == 0) return "설정한 알림 없음";
+            var times = string.Join(", ", on.Select(r => r.Time.ToString("HH':'mm")));
+            return Sync.Failed ? $"{times} · 예약 안 됨" : times;
+        }
+    }
+}

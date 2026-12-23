@@ -1,0 +1,39 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<div class="overlay" tabindex="-1" @ref="_element" @onkeydown="OnKey">
+    <div class="sheet" tabindex="-1" role="@Role" aria-modal="true" aria-label="@Label">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string Role { get; set; } = "dialog";
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly string _id = Guid.NewGuid().ToString("N");
+    private ElementReference _element;
+    private IJSObjectReference? _module;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _module = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/KidoDonghaeng.Shared/kido.js");
+        await _module.InvokeVoidAsync("openDialog", _id, _element);
+    }
+
+    private Task OnKey(KeyboardEventArgs e) => e.Key == "Escape" ? OnClose.InvokeAsync() : Task.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null) return;
+        try
+        {
+            await _module.InvokeVoidAsync("closeDialog", _id);
+            await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+    }
+}

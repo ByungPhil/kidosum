@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기도동행 아이콘 시안</title>
+<style>
+  :root{--bg:#0F1220;--card:#1B2033;--gold:#FFC857;--text:#F4F6FF;--sub:#C3CAE0;--line:#3A4266}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;line-height:1.6}
+  main{max-width:1120px;margin:0 auto;padding:32px 20px 64px}
+  h1{margin:0 0 4px;color:var(--gold);font-size:28px}
+  h2{margin:0;font-size:21px}
+  h3{margin:22px 0 10px;font-size:15px;color:var(--sub)}
+  p{margin:6px 0;color:var(--sub)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:20px}
+  section.pick{border:2px solid var(--gold)}
+  .badge{display:inline-block;background:var(--gold);color:#171200;font-weight:700;border-radius:999px;padding:1px 12px;font-size:14px;margin-left:8px;vertical-align:2px}
+  .row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+  figure{margin:0;text-align:center}
+  figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+  img{display:block}
+  .big{width:256px;height:256px;border-radius:22.4%}
+  .circle{border-radius:50%}
+  .squircle{border-radius:36%}
+  .round{border-radius:22.4%}
+  .m{width:120px;height:120px}
+  .safe{position:relative}
+  .safe::after{content:"";position:absolute;inset:10%;border:2px dashed #7DD3FC;border-radius:50%}
+  .homes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .home{border-radius:18px;padding:18px;display:flex;gap:20px;align-items:flex-end;justify-content:center}
+  .dark{background:linear-gradient(160deg,#1C1F33,#05060C);color:#F4F6FF;border:1px solid var(--line)}
+  .light{background:linear-gradient(160deg,#FFFFFF,#DCE4F2);color:#141828}
+  .home figcaption{color:inherit}
+  .s60{width:60px;height:60px;border-radius:22.4%;margin:0 auto}
+  .s48{width:48px;height:48px;border-radius:50%;margin:0 auto}
+  .s32{width:32px;height:32px;border-radius:22.4%;margin:0 auto}
+  .light img{box-shadow:0 4px 12px rgba(20,24,40,.28)}
+  a{color:#7DD3FC}
+  code{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <h1>기도동행 아이콘 시안 4가지</h1>
+  <p>큰 모습 → 마스크 모양 → 홈 화면 크기(어두운·밝은 배경) 순서입니다. 파란 점선은 안드로이드 maskable 안전 영역(지름 80%)입니다.</p>
+  <div id="list"></div>
+</main>
+<script>
+const icons = [
+  ['a-hands','A. 모은 손과 별','두 손을 모으고 그 위에 별 하나. "기도 앱"임이 한눈에 읽힙니다.', false],
+  ['b-walk','B. 함께 걷는 두 사람','손잡고 별을 향해 걷는 두 사람. "동행"을 가장 직접 보여 줍니다.', false],
+  ['c-lantern','C. 꺼지지 않는 등불','기도제목을 잊지 않고 밝혀 두는 등불. 지금 앱의 불꽃 아이콘을 잇습니다.', false],
+  ['d-link','D. 맞물린 하트','두 갈래 선이 맞물려 하트가 되고 위에 응답의 별. 가장 간결하고 현대적입니다.', false]
+];
+const PICK = 'a-hands';
+const fig = (src, cls, cap) => `<figure><img class="${cls}" src="${src}" alt="${cap}"><figcaption>${cap}</figcaption></figure>`;
+document.getElementById('list').innerHTML = icons.map(([id,name,desc]) => {
+  const n = id+'.svg', mk = id+'-512-maskable.png', p180 = id+'-180.png', p192 = id+'-192.png';
+  const home = tone => `<div class="home ${tone}">${fig(p180,'s60','기도동행')}${fig(mk,'s48','기도동행')}${fig(p192,'s32','32px')}</div>`;
+  return `<section class="${id===PICK?'pick':''}">
+    <h2>${name}${id===PICK?'<span class="badge">추천</span>':''}</h2><p>${desc}</p>
+    <div class="row">
+      ${fig(n,'big','1024px 원본')}
+      ${fig(mk,'m circle','원형')}
+      ${fig(mk,'m squircle','스쿼클')}
+      ${fig(mk,'m round','둥근 사각')}
+      <figure><div class="safe"><img class="m" src="${mk}" alt="안전 영역"></div><figcaption>안전 영역 80%</figcaption></figure>
+    </div>
+    <h3>홈 화면 크기 — 60px(아이폰) · 48px(안드로이드) · 32px</h3>
+    <div class="homes">${home('dark')}${home('light')}</div>
+    <p>PNG: <a href="${p180}">180</a> · <a href="${p192}">192</a> · <a href="${id}-512.png">512</a> · <a href="${mk}">512 maskable</a></p>
+  </section>`;
+}).join('');
+</script>
+</body>
+</html>

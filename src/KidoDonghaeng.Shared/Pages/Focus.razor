@@ -1,0 +1,111 @@
+@page "/focus"
+@page "/focus/{Id:guid}"
+@layout MainLayout
+@implements IDisposable
+@inject PrayerStore Store
+@inject ToastService Toast
+@inject NavigationManager Nav
+@inject TimeProvider Clock
+
+<main class="focus">
+    <div class="row between">
+        <a class="btn btn-icon btn-ghost" href="@BackUrl" aria-label="기도 모드 닫기 (기록하지 않음)"><Icon Name="close" /></a>
+        <span class="meta">@(_items.Count == 0 ? "자유 기도" : $"{_index + 1} / {_items.Count} 제목")</span>
+        <span class="spacer"></span>
+    </div>
+    <div class="focus-main" @key="_index">
+        <div class="chips center-chips" role="group" aria-label="기도 시간">
+            @foreach (var m in new[] { 3, 5, 10 })
+            {
+                <button class="chip" aria-pressed="@(_timer.Duration.TotalMinutes == m ? "true" : "false")" @onclick="() => _timer.Start(TimeSpan.FromMinutes(m))">@(m)분</button>
+            }
+        </div>
+        <div class="timer" role="timer" aria-label="@($"남은 시간 {Seconds / 60}분 {Seconds % 60}초")">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="track" cx="60" cy="60" r="54" />
+                <circle class="progress" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="@Offset" />
+            </svg>
+            <div>
+                <span class="timer-value">@($"{Seconds / 60:00}:{Seconds % 60:00}")</span>
+                <span class="timer-label">@(_timer.IsFinished ? "시간이 되었습니다" : _timer.IsRunning ? "기도하는 중" : "일시정지")</span>
+            </div>
+        </div>
+        @if (Current is { } p)
+        {
+            <p class="title-xl">@p.Title</p>
+            <p class="meta prewrap">@p.Content</p>
+        }
+        else
+        {
+            <p class="title-xl">마음에 있는 것을 아뢰어 보세요</p>
+            <p class="meta">오늘 예정된 기도제목이 없어도 기도할 수 있어요.</p>
+        }
+    </div>
+    <div class="stack">
+        <div class="btn-row">
+            <button class="btn btn-l" disabled="@_timer.IsFinished" @onclick="PauseOrResume">
+                <Icon Name="@(_timer.IsRunning ? "pause" : "play")" />@(_timer.IsRunning || _timer.IsFinished ? "일시정지" : "계속하기")
+            </button>
+            <button class="btn btn-l" disabled="@(_index >= _items.Count - 1)" @onclick="Next">다음 제목<Icon Name="next" /></button>
+        </div>
+        <button class="btn btn-primary btn-l btn-block" disabled="@_busy" @onclick="Finish"><Icon Name="check" />아멘, 기도 마치기</button>
+    </div>
+</main>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private List<Prayer> _items = [];
+    private readonly HashSet<Guid> _seen = [];
+    private int _index;
+    private bool _busy;
+    private PrayerTimer _timer = default!;
+    private PeriodicTimer? _ticker;
+
+    private Prayer? Current => _index < _items.Count ? _items[_index] : null;
+    private int Seconds => (int)Math.Ceiling(_timer.Remaining.TotalSeconds);
+    private string Offset => (339.3 * (1 - _timer.Remaining / _timer.Duration)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+    private string BackUrl => Id is null ? "" : $"prayers/{Id}";
+
+    protected override void OnInitialized()
+    {
+        _items = Id is { } id
+            ? (Store.Find(id) is { } one ? [one] : [])
+            : PrayerRules.TodayList(Store.Data.Prayers, Store.Today)
+                .OrderBy(p => p.PrayedOn.Contains(Store.Today)).ToList();
+        if (Current is { } first) _seen.Add(first.Id);
+        _timer = new PrayerTimer(Clock);
+        _timer.Start(TimeSpan.FromMinutes(5));
+        _ticker = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
+        _ = TickAsync(_ticker);
+    }
+
+    private async Task TickAsync(PeriodicTimer ticker)
+    {
+        while (await ticker.WaitForNextTickAsync())
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private void PauseOrResume()
+    {
+        if (_timer.IsRunning) _timer.Pause();
+        else _timer.Resume();
+    }
+
+    private void Next()
+    {
+        if (_index < _items.Count - 1) _index++;
+        if (Current is { } p) _seen.Add(p.Id);
+    }
+
+    private async Task Finish()
+    {
+        if (_busy) return;
+        _busy = true;
+        if (await Toast.TryAsync(() => Store.FinishSessionAsync(_seen), "아멘. 오늘의 기도를 기록했습니다"))
+            Nav.NavigateTo(BackUrl, replace: true);
+        _busy = false;
+    }
+
+    public void Dispose() => _ticker?.Dispose();
+}

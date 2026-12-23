@@ -1,0 +1,108 @@
+@page "/"
+@inherits LivePage
+@inject PrayerStore Store
+@inject ToastService Toast
+@inject NavigationManager Nav
+
+<header class="app-header">
+    <h1><span class="brand"><strong>기도숨</strong> · 하나님과 나누는 대화</span><span class="sub">@Format.DateWithWeek(Store.Today)</span>오늘의 기도</h1>
+    <a class="btn btn-icon" href="reminders?from=today" aria-label="알림 설정"><Icon Name="bell" /></a>
+</header>
+<main class="app-body stack-l">
+    <section class="card card-hero">
+        <p class="meta">오늘의 말씀</p>
+        <p class="verse">“@Verse.Text”</p>
+        <p class="meta">@Verse.Source</p>
+        <a class="btn btn-primary btn-l btn-block" href="focus"><Icon Name="play" />기도 시작 · 5분</a>
+    </section>
+
+    <section class="stack">
+        @{
+            _shown = Store.Today;
+            var list = PrayerRules.TodayList(Store.Data.Prayers, _shown);
+        }
+        <div class="section-head">
+            <h2>내 기도</h2>
+            @if (list.Count > 0)
+            {
+                <span class="meta">@list.Count(Prayed) / @list.Count 기도함</span>
+            }
+        </div>
+        @if (Store.Data.Prayers.Count == 0)
+        {
+            <div class="empty">
+                <Icon Name="journal" Class="icon-l" />
+                <p class="title">첫 기도제목을 적어 보세요</p>
+                <p class="meta">로그인 없이 이 기기에 저장됩니다.</p>
+                <a class="btn btn-primary" href="prayers/new"><Icon Name="plus" />기도제목 쓰기</a>
+            </div>
+        }
+        else if (list.Count == 0)
+        {
+            <div class="empty">
+                <p class="title">오늘 예정된 기도제목이 없습니다</p>
+                <a class="btn" href="prayers">내 기도 보기</a>
+            </div>
+        }
+        else
+        {
+            <div class="list">
+                @foreach (var p in list)
+                {
+                    var done = Prayed(p);
+                    <div class="list-item" @key="p.Id">
+                        <button class="check" aria-pressed="@(done ? "true" : "false")" aria-label="@($"{p.Title} 기도했어요")" @onclick="() => Toggle(p.Id, !done)"><Icon Name="check" /></button>
+                        <a class="grow" href="@($"prayers/{p.Id}")">
+                            <strong>@p.Title</strong>
+                            <span>@p.Category · @(PrayerRules.DayNumber(p, Store.Today))일째 · @(done ? "기도함" : "아직")</span>
+                        </a>
+                        <Icon Name="next" />
+                    </div>
+                }
+            </div>
+            <p class="meta">동그라미를 누르면 “기도했어요”로 기록됩니다.</p>
+        }
+    </section>
+
+    <section class="stack">
+        <div class="section-head"><h2>오늘의 중보</h2><SampleBadge /></div>
+        <div class="card">
+            <div class="row"><span class="avatar">다</span><div class="grow"><p class="title">취업 면접을 앞두고</p><p class="meta">3다락방 · 익명 (가상의 예시)</p></div></div>
+            <button class="btn btn-block" aria-pressed="@(_sample ? "true" : "false")" @onclick="ToggleSample">
+                <Icon Name="@(_sample ? "check" : "heart")" />@(_sample ? "함께 기도했어요" : "함께 기도할게요")
+            </button>
+        </div>
+    </section>
+</main>
+<TabBar />
+
+@code {
+    private static readonly (string Text, string Source)[] Verses =
+    [
+        ("쉬지 말고 기도하라", "데살로니가전서 5:17"),
+        ("범사에 감사하라", "데살로니가전서 5:18"),
+        ("서로 기도하라", "야고보서 5:16"),
+        ("구하라 그리하면 너희에게 주실 것이요", "마태복음 7:7"),
+        ("너희 염려를 다 주께 맡기라", "베드로전서 5:7"),
+    ];
+
+    private bool _sample;
+    private DateOnly _shown;
+
+    private (string Text, string Source) Verse => Verses[Store.Today.DayNumber % Verses.Length];
+
+    private bool Prayed(Prayer p) => p.PrayedOn.Contains(Store.Today);
+
+    private async Task Toggle(Guid id, bool prayed)
+    {
+        var recorded = false;
+        if (!await Toast.TryAsync(async () => recorded = await Store.SetPrayedAsync(id, prayed, _shown))) return;
+        Toast.Show(!recorded ? "날짜가 바뀌어 화면을 새로 고쳤습니다" : prayed ? "기도했어요로 기록했습니다" : "기록을 취소했습니다");
+    }
+
+    private void ToggleSample()
+    {
+        _sample = !_sample;
+        Toast.Show("샘플이라 전송되지 않습니다");
+    }
+}

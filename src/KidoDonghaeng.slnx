@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="KidoDonghaeng.Maui/KidoDonghaeng.Maui.csproj" />
+  <Project Path="KidoDonghaeng.Shared/KidoDonghaeng.Shared.csproj" />
+  <Project Path="KidoDonghaeng.Tests/KidoDonghaeng.Tests.csproj" />
+  <Project Path="KidoDonghaeng.Web/KidoDonghaeng.Web.csproj" />
+</Solution>

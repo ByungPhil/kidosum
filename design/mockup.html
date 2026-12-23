@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기도동행 화면 시안</title>
+<link rel="stylesheet" href="app.css">
+<style>
+/* 시안 배치용 — 앱에 복사하지 않음 */
+html, body { height: auto; }
+.gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 24px; padding: 24px 0 48px; }
+.gallery-title { padding: 24px 16px 0; text-align: center; }
+.phone { width: 390px; max-width: 100%; }
+.phone > h2 { padding: 0 8px 8px; font-size: 1rem; color: var(--text-2); }
+.phone .app { height: 844px; max-width: 390px; border: 1px solid var(--border-strong); border-radius: 28px; }
+</style>
+</head>
+<body>
+
+<!-- 아이콘 스프라이트: 앱에서는 MainLayout.razor에 한 번만 넣고 <svg class="icon"><use href="#i-..."/></svg>로 사용 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M4 18h15M12 6v7M9.5 8.5h5"/></symbol>
+  <symbol id="i-together" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.3.7 3.7 2.6 4 5.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.5 3.8-7 8-7s7.3 2.5 8 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4l2-2ZM10 21h4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3 0-6 2-9.5Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20.500 9c0 6-8.500 11-8.500 11Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7L21 3ZM10 13.500 21 3"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5ZM8 9h8M8 12.500h5"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10.500" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.500 20h19L12 3ZM12 10v4M12 17v.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4.500 4.500"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+</svg>
+
+<h1 class="gallery-title title-xl">기도동행 · 0단계 화면 시안</h1>
+<div class="gallery">
+
+<!-- ===== 1. 오늘 ===== -->
+<section class="phone" id="s-today"><h2>1. 오늘</h2>
+<div class="app">
+  <header class="app-header">
+    <h1><span class="sub">12월 22일 화요일</span>오늘의 기도</h1>
+    <button class="btn btn-icon" aria-label="알림 설정"><svg class="icon"><use href="#i-bell"/></svg></button>
+  </header>
+  <main class="app-body stack-l">
+    <section class="card card-hero">
+      <p class="meta">오늘의 말씀</p>
+      <p class="verse">“쉬지 말고 기도하라”</p>
+      <p class="meta">데살로니가전서 5:17</p>
+      <button class="btn btn-primary btn-l btn-block"><svg class="icon"><use href="#i-play"/></svg>기도 시작 · 5분</button>
+    </section>
+    <section class="stack">
+      <div class="section-head"><h2>내 기도</h2><span class="meta">1 / 3 기도함</span></div>
+      <div class="list">
+        <div class="list-item"><button class="check" aria-pressed="true" aria-label="어머니 무릎 수술 회복, 기도함"><svg class="icon"><use href="#i-check"/></svg></button><a class="grow" href="#s-detail" style="color:inherit;text-decoration:none"><strong>어머니 무릎 수술 회복</strong><span>가족 · 12일째 · 기도함</span></a><svg class="icon"><use href="#i-next"/></svg></div>
+        <div class="list-item"><button class="check" aria-pressed="false" aria-label="새 프로젝트의 지혜, 아직"><svg class="icon"><use href="#i-check"/></svg></button><div class="grow"><strong>새 프로젝트의 지혜</strong><span>직장 · 5일째 · 아직</span></div><svg class="icon"><use href="#i-next"/></svg></div>
+        <div class="list-item"><button class="check" aria-pressed="false" aria-label="아이의 학교 적응, 아직"><svg class="icon"><use href="#i-check"/></svg></button><div class="grow"><strong>아이의 학교 적응</strong><span>가족 · 21일째 · 아직</span></div><svg class="icon"><use href="#i-next"/></svg></div>
+      </div>
+    </section>
+    <section class="stack">
+      <div class="section-head"><h2>오늘의 중보</h2><span class="badge badge-sample"><svg class="icon icon-s"><use href="#i-info"/></svg>샘플</span></div>
+      <div class="card">
+        <div class="row"><span class="avatar">다</span><div class="grow"><p class="title">취업 면접을 앞두고</p><p class="meta">3다락방 · 익명</p></div></div>
+        <button class="btn btn-block" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>함께 기도할게요</button>
+      </div>
+    </section>
+  </main>
+  <nav class="tabbar" aria-label="주 메뉴">
+    <a class="tab active" aria-current="page" href="#s-today"><span class="tab-icon"><svg class="icon"><use href="#i-today"/></svg></span>오늘</a>
+    <a class="tab" href="#s-list"><span class="tab-icon"><svg class="icon"><use href="#i-journal"/></svg></span>내 기도</a>
+    <a class="tab" href="#s-together"><span class="tab-icon"><svg class="icon"><use href="#i-together"/></svg></span>함께</a>
+    <a class="tab" href="#s-mission"><span class="tab-icon"><svg class="icon"><use href="#i-globe"/></svg></span>선교지</a>
+    <a class="tab" href="#s-me"><span class="tab-icon"><svg class="icon"><use href="#i-me"/></svg></span>나</a>
+  </nav>
+</div></section>
+
+<!-- ===== 2. 내 기도 ===== -->
+<section class="phone" id="s-list"><h2>2. 내 기도 목록</h2>
+<div class="app">
+  <header class="app-header"><h1>내 기도</h1></header>
+  <main class="app-body stack has-fab">
+    <label class="sr-only" for="q">기도제목 검색</label>
+    <input class="input" id="q" type="search" placeholder="제목이나 내용으로 검색">
+    <div class="segment" role="tablist">
+      <button role="tab" aria-selected="true">기도중 3</button>
+      <button role="tab" aria-selected="false">응답 2</button>
+      <button role="tab" aria-selected="false">감사 1</button>
+      <button role="tab" aria-selected="false">보관 0</button>
+    </div>
+    <div class="chips chips-scroll">
+      <button class="chip" aria-pressed="true">전체</button><button class="chip" aria-pressed="false">가족</button><button class="chip" aria-pressed="false">직장</button><button class="chip" aria-pressed="false">건강</button><button class="chip" aria-pressed="false">나라</button><button class="chip" aria-pressed="false">선교</button>
+    </div>
+    <a class="card" href="#s-detail">
+      <div class="row between"><span class="badge badge-praying"><svg class="icon icon-s"><use href="#i-flame"/></svg>기도중</span><span class="badge badge-scope"><svg class="icon icon-s"><use href="#i-lock"/></svg>나만</span></div>
+      <p class="title">어머니 무릎 수술 회복</p>
+      <p class="meta">가족 · 12일째 · 마지막 기도 오늘</p>
+    </a>
+    <a class="card" href="#s-detail">
+      <div class="row between"><span class="badge badge-praying"><svg class="icon icon-s"><use href="#i-flame"/></svg>기도중</span><span class="badge badge-scope"><svg class="icon icon-s"><use href="#i-lock"/></svg>나만</span></div>
+      <p class="title">새 프로젝트의 지혜</p>
+      <p class="meta">직장 · 5일째 · 마지막 기도 어제</p>
+    </a>
+    <a class="card card-answered" href="#s-detail">
+      <span class="badge badge-answered"><svg class="icon icon-s"><use href="#i-check"/></svg>응답</span>
+      <p class="title">전세 계약이 잘 마무리되도록</p>
+      <p class="meta">가족 · 12월 18일 응답 기록</p>
+    </a>
+  </main>
+  <button class="btn btn-primary fab"><svg class="icon"><use href="#i-plus"/></svg>새 기도</button>
+  <nav class="tabbar" aria-label="주 메뉴">
+    <a class="tab" href="#s-today"><span class="tab-icon"><svg class="icon"><use href="#i-today"/></svg></span>오늘</a>
+    <a class="tab active" aria-current="page" href="#s-list"><span class="tab-icon"><svg class="icon"><use href="#i-journal"/></svg></span>내 기도</a>
+    <a class="tab" href="#s-together"><span class="tab-icon"><svg class="icon"><use href="#i-together"/></svg></span>함께</a>
+    <a class="tab" href="#s-mission"><span class="tab-icon"><svg class="icon"><use href="#i-globe"/></svg></span>선교지</a>
+    <a class="tab" href="#s-me"><span class="tab-icon"><svg class="icon"><use href="#i-me"/></svg></span>나</a>
+  </nav>
+</div></section>
+
+<!-- ===== 3. 작성/수정 ===== -->
+<section class="phone" id="s-edit"><h2>3. 작성 / 수정</h2>
+<div class="app">
+  <header class="app-header"><button class="btn btn-icon btn-ghost" aria-label="뒤로"><svg class="icon"><use href="#i-back"/></svg></button><h1>새 기도제목</h1></header>
+  <main class="app-body stack-l">
+    <div class="field"><label class="label" for="t">제목 (필수)</label><input class="input" id="t" maxlength="40" placeholder="예: 어머니의 건강 회복"><span class="help">40자까지</span></div>
+    <div class="field"><label class="label" for="c">내용</label><textarea class="textarea" id="c" placeholder="무엇을 위해 기도하는지 적어 보세요"></textarea></div>
+    <fieldset class="field"><legend class="label">분류</legend>
+      <div class="chips"><button type="button" class="chip" aria-pressed="true">가족</button><button type="button" class="chip" aria-pressed="false">직장</button><button type="button" class="chip" aria-pressed="false">건강</button><button type="button" class="chip" aria-pressed="false">나라</button><button type="button" class="chip" aria-pressed="false">선교</button></div>
+    </fieldset>
+    <div class="field"><label class="label" for="who">대상자</label><input class="input" id="who" placeholder="예: 어머니"><span class="help">다른 사람의 이름이나 병명은 당사자 동의를 받고 적어 주세요.</span></div>
+    <div class="field"><label class="label" for="sc">공개 범위</label><select class="select" id="sc" disabled><option>나만 보기</option></select><span class="help">0단계에서는 이 기기에만 저장됩니다.</span></div>
+    <button class="btn btn-primary btn-l btn-block" disabled><svg class="icon"><use href="#i-lock"/></svg>제목을 입력하면 저장</button>
+  </main>
+</div></section>
+
+<!-- ===== 4. 상세 ===== -->
+<section class="phone" id="s-detail"><h2>4. 상세 · 기도 여정</h2>
+<div class="app">
+  <header class="app-header">
+    <button class="btn btn-icon btn-ghost" aria-label="뒤로"><svg class="icon"><use href="#i-back"/></svg></button>
+    <h1>기도 여정</h1>
+    <button class="btn btn-icon" aria-label="수정"><svg class="icon"><use href="#i-edit"/></svg></button>
+    <button class="btn btn-icon btn-danger" aria-label="삭제"><svg class="icon"><use href="#i-trash"/></svg></button>
+  </header>
+  <main class="app-body stack-l">
+    <section class="stack">
+      <div class="row-wrap"><span class="badge badge-praying"><svg class="icon icon-s"><use href="#i-flame"/></svg>기도중</span><span class="badge badge-scope"><svg class="icon icon-s"><use href="#i-lock"/></svg>나만</span><span class="meta">가족 · 12일째</span></div>
+      <p class="title-xl">어머니 무릎 수술 회복</p>
+      <p>수술 후 재활을 잘 견디시고 통증이 줄어들도록.</p>
+    </section>
+    <ol class="journey" aria-label="여정 단계">
+      <li class="done"><span class="dot"><svg class="icon icon-s"><use href="#i-check"/></svg></span>요청<small>완료</small></li>
+      <li class="done"><span class="dot"><svg class="icon icon-s"><use href="#i-check"/></svg></span>함께 기도<small>완료</small></li>
+      <li class="current" aria-current="step"><span class="dot"><svg class="icon icon-s"><use href="#i-news"/></svg></span>중간 소식<small>지금</small></li>
+      <li><span class="dot">4</span>응답<small>예정</small></li>
+      <li><span class="dot">5</span>감사<small>예정</small></li>
+    </ol>
+    <div class="btn-row">
+      <button class="btn"><svg class="icon"><use href="#i-news"/></svg>소식 추가</button>
+      <button class="btn btn-success"><svg class="icon"><use href="#i-check"/></svg>응답 기록</button>
+    </div>
+    <ol class="timeline">
+      <li class="tl-item request"><span class="tl-dot"><svg class="icon"><use href="#i-send"/></svg></span><div class="tl-content"><header><strong>요청</strong><span>12월 10일</span></header><p>수술 날짜가 정해졌어요.</p></div></li>
+      <li class="tl-item"><span class="tl-dot"><svg class="icon"><use href="#i-heart"/></svg></span><div class="tl-content"><header><strong>함께 기도</strong><span>12월 10–22일</span></header><p>내가 8번 기도했어요.</p></div></li>
+      <li class="tl-item news"><span class="tl-dot"><svg class="icon"><use href="#i-news"/></svg></span><div class="tl-content"><header><strong>중간 소식</strong><span>12월 16일</span></header><p>수술은 잘 끝났고 재활을 시작했어요.</p></div></li>
+      <li class="tl-item upcoming"><span class="tl-dot"><svg class="icon"><use href="#i-check"/></svg></span><div class="tl-content"><header><strong>응답</strong><span>예정</span></header><p class="meta">응답을 받으면 기록해 주세요.</p></div></li>
+      <li class="tl-item upcoming"><span class="tl-dot"><svg class="icon"><use href="#i-heart"/></svg></span><div class="tl-content"><header><strong>감사</strong><span>예정</span></header><p class="meta">감사 고백으로 여정을 마무리해요.</p></div></li>
+    </ol>
+    <button class="btn btn-primary btn-l btn-block"><svg class="icon"><use href="#i-play"/></svg>이 제목으로 기도</button>
+  </main>
+</div></section>
+
+<!-- ===== 5. 응답·감사 입력 시트 ===== -->
+<section class="phone" id="s-sheet"><h2>5. 응답 · 감사 기록 (시트)</h2>
+<div class="app">
+  <header class="app-header"><h1>기도 여정</h1></header>
+  <main class="app-body"></main>
+  <div class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+      <div class="row between"><h2 class="title" id="sh-title">여정에 남기기</h2><button class="btn btn-icon btn-ghost" aria-label="닫기"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <div class="chips"><button class="chip" aria-pressed="false">중간 소식</button><button class="chip" aria-pressed="true">응답</button><button class="chip" aria-pressed="false">감사</button></div>
+      <div class="field"><label class="label" for="memo">내용</label><textarea class="textarea" id="memo" placeholder="어떤 응답을 받았나요?"></textarea></div>
+      <button class="btn btn-primary btn-l btn-block"><svg class="icon"><use href="#i-check"/></svg>응답으로 기록</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== 6. 기도 모드 ===== -->
+<section class="phone" id="s-focus"><h2>6. 기도 모드</h2>
+<div class="app">
+  <main class="focus">
+    <div class="row between"><button class="btn btn-icon btn-ghost" aria-label="기도 모드 닫기"><svg class="icon"><use href="#i-close"/></svg></button><span class="meta">1 / 3 제목</span><span style="width:48px"></span></div>
+    <div class="focus-main">
+      <div class="chips" style="justify-content:center"><button class="chip" aria-pressed="false">3분</button><button class="chip" aria-pressed="true">5분</button><button class="chip" aria-pressed="false">10분</button></div>
+      <div class="timer" role="timer" aria-label="남은 시간 3분 24초">
+        <!-- r=54, 둘레 339.3; dashoffset = 339.3 × (1 − 남은 비율) -->
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="progress" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="108.6"/></svg>
+        <div><span class="timer-value">03:24</span><span class="timer-label">기도하는 중</span></div>
+      </div>
+      <p class="title-xl">어머니 무릎 수술 회복</p>
+      <p class="meta">수술 후 재활을 잘 견디시고 통증이 줄어들도록.</p>
+    </div>
+    <div class="stack">
+      <div class="btn-row"><button class="btn btn-l"><svg class="icon"><use href="#i-pause"/></svg>일시정지</button><button class="btn btn-l">다음 제목<svg class="icon"><use href="#i-next"/></svg></button></div>
+      <button class="btn btn-primary btn-l btn-block"><svg class="icon"><use href="#i-check"/></svg>아멘, 기도 마치기</button>
+    </div>
+  </main>
+</div></section>
+
+<!-- ===== 7. 알림 설정 ===== -->
+<section class="phone" id="s-alarm"><h2>7. 알림 시간 설정</h2>
+<div class="app">
+  <header class="app-header"><button class="btn btn-icon btn-ghost" aria-label="뒤로"><svg class="icon"><use href="#i-back"/></svg></button><h1>기도 알림</h1></header>
+  <main class="app-body stack-l">
+    <div class="notice notice-warn"><svg class="icon"><use href="#i-alert"/></svg><span>웹 미리보기에서는 알림이 울리지 않습니다. 설정 화면만 확인할 수 있어요.</span></div>
+    <section class="card">
+      <div class="row between"><div><p class="title">아침 기도</p><p class="meta">월·화·수·목·금</p></div><button class="switch" role="switch" aria-checked="true" aria-label="아침 기도 알림"><span>켜짐</span><span class="switch-track"></span></button></div>
+      <label class="sr-only" for="tm">알림 시각</label>
+      <input class="input input-time" id="tm" type="time" value="06:30">
+      <div class="days" role="group" aria-label="반복 요일">
+        <button class="day" aria-pressed="false">일</button><button class="day" aria-pressed="true">월</button><button class="day" aria-pressed="true">화</button><button class="day" aria-pressed="true">수</button><button class="day" aria-pressed="true">목</button><button class="day" aria-pressed="true">금</button><button class="day" aria-pressed="false">토</button>
+      </div>
+      <button class="btn btn-primary btn-block">저장</button>
+    </section>
+    <section class="card">
+      <div class="row between"><div><p class="title">취침 전 기도 · 22:30</p><p class="meta">매일</p></div><button class="switch" role="switch" aria-checked="false" aria-label="취침 전 기도 알림"><span>꺼짐</span><span class="switch-track"></span></button></div>
+    </section>
+    <button class="btn btn-block"><svg class="icon"><use href="#i-plus"/></svg>알림 추가</button>
+  </main>
+</div></section>
+
+<!-- ===== 8. 함께 ===== -->
+<section class="phone" id="s-together"><h2>8. 함께 (샘플)</h2>
+<div class="app">
+  <header class="app-header"><h1>함께</h1><span class="badge badge-sample"><svg class="icon icon-s"><use href="#i-info"/></svg>샘플</span></header>
+  <main class="app-body stack">
+    <div class="notice"><svg class="icon"><use href="#i-info"/></svg><span><strong>샘플 화면</strong>입니다. 실제 사람이나 모임이 아니며, 입력해도 전송되지 않습니다.</span></div>
+    <div class="chips chips-scroll"><button class="chip" aria-pressed="true">다락방</button><button class="chip" aria-pressed="false">동역자</button><button class="chip" aria-pressed="false">가족</button><button class="chip" aria-pressed="false">교회</button></div>
+    <article class="card">
+      <div class="row"><span class="avatar">김</span><div class="grow"><p class="title">김○○ 집사</p><p class="meta">3다락방 · 2일 전</p></div><span class="badge badge-praying"><svg class="icon icon-s"><use href="#i-flame"/></svg>기도중</span></div>
+      <p>이직을 준비하고 있습니다. 바른 길을 분별하도록 기도해 주세요.</p>
+      <button class="btn btn-block" aria-pressed="true"><svg class="icon"><use href="#i-check"/></svg>기도했어요</button>
+    </article>
+    <article class="card card-answered">
+      <div class="row"><span class="avatar">익</span><div class="grow"><p class="title">익명</p><p class="meta">3다락방 · 어제</p></div><span class="badge badge-answered"><svg class="icon icon-s"><use href="#i-check"/></svg>응답</span></div>
+      <p>검사 결과가 좋게 나왔어요. 함께 기도해 주셔서 감사합니다.</p>
+      <button class="btn btn-block" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>함께 감사해요</button>
+    </article>
+  </main>
+  <nav class="tabbar" aria-label="주 메뉴">
+    <a class="tab" href="#s-today"><span class="tab-icon"><svg class="icon"><use href="#i-today"/></svg></span>오늘</a>
+    <a class="tab" href="#s-list"><span class="tab-icon"><svg class="icon"><use href="#i-journal"/></svg></span>내 기도</a>
+    <a class="tab active" aria-current="page" href="#s-together"><span class="tab-icon"><svg class="icon"><use href="#i-together"/></svg></span>함께</a>
+    <a class="tab" href="#s-mission"><span class="tab-icon"><svg class="icon"><use href="#i-globe"/></svg></span>선교지</a>
+    <a class="tab" href="#s-me"><span class="tab-icon"><svg class="icon"><use href="#i-me"/></svg></span>나</a>
+  </nav>
+</div></section>
+
+<!-- ===== 9. 선교지 ===== -->
+<section class="phone" id="s-mission"><h2>9. 선교지 (샘플)</h2>
+<div class="app">
+  <header class="app-header"><h1>선교지</h1><span class="badge badge-sample"><svg class="icon icon-s"><use href="#i-info"/></svg>샘플</span></header>
+  <main class="app-body stack">
+    <div class="notice"><svg class="icon"><use href="#i-info"/></svg><span><strong>샘플 화면</strong>입니다. 가상의 선교사와 편지이며 실제 정보가 아닙니다.</span></div>
+    <article class="card card-urgent">
+      <span class="badge badge-urgent"><svg class="icon icon-s"><use href="#i-alert"/></svg>긴급 기도</span>
+      <p class="title">사역지 가정의 건강을 위해</p>
+      <p class="meta">요셉 선교사(가명) · 오늘</p>
+      <button class="btn btn-block" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>지금 기도하기</button>
+    </article>
+    <div class="section-head"><h2>기도편지</h2></div>
+    <article class="card">
+      <div class="row"><span class="avatar">요</span><div class="grow"><p class="title">12월 기도편지</p><p class="meta">요셉 선교사(가명)</p></div><span class="badge badge-mission"><svg class="icon icon-s"><use href="#i-lock"/></svg>승인 구독</span></div>
+      <p>성탄 모임이 평안하게 열리도록, 새로 만난 이웃들과의 관계를 위해 기도해 주세요.</p>
+    </article>
+    <article class="card">
+      <div class="row"><span class="avatar">한</span><div class="grow"><p class="title">언어 훈련 소식</p><p class="meta">한나 선교사(가명)</p></div><span class="badge badge-mission"><svg class="icon icon-s"><use href="#i-globe"/></svg>소식</span></div>
+      <p>두 번째 과정을 시작했습니다. 지치지 않도록 기도해 주세요.</p>
+    </article>
+  </main>
+  <nav class="tabbar" aria-label="주 메뉴">
+    <a class="tab" href="#s-today"><span class="tab-icon"><svg class="icon"><use href="#i-today"/></svg></span>오늘</a>
+    <a class="tab" href="#s-list"><span class="tab-icon"><svg class="icon"><use href="#i-journal"/></svg></span>내 기도</a>
+    <a class="tab" href="#s-together"><span class="tab-icon"><svg class="icon"><use href="#i-together"/></svg></span>함께</a>
+    <a class="tab active" aria-current="page" href="#s-mission"><span class="tab-icon"><svg class="icon"><use href="#i-globe"/></svg></span>선교지</a>
+    <a class="tab" href="#s-me"><span class="tab-icon"><svg class="icon"><use href="#i-me"/></svg></span>나</a>
+  </nav>
+</div></section>
+
+<!-- ===== 10. 나 ===== -->
+<section class="phone" id="s-me"><h2>10. 나</h2>
+<div class="app">
+  <header class="app-header"><h1>나</h1></header>
+  <main class="app-body stack-l">
+    <div class="stats"><div class="stat"><strong>14</strong>기도한 날</div><div class="stat"><strong>2</strong>응답</div><div class="stat"><strong>1</strong>감사</div></div>
+    <section class="card">
+      <div class="section-head"><h2>2026년 12월</h2><span class="meta">✓ 기도한 날</span></div>
+      <div class="calendar">
+        <span class="head">일</span><span class="head">월</span><span class="head">화</span><span class="head">수</span><span class="head">목</span><span class="head">금</span><span class="head">토</span>
+        <span></span><span></span><span class="date prayed">1</span><span class="date prayed">2</span><span class="date">3</span><span class="date prayed">4</span><span class="date prayed">5</span>
+        <span class="date prayed">6</span><span class="date prayed">7</span><span class="date">8</span><span class="date prayed">9</span><span class="date prayed">10</span><span class="date">11</span><span class="date">12</span>
+        <span class="date prayed">13</span><span class="date prayed">14</span><span class="date prayed">15</span><span class="date">16</span><span class="date prayed">17</span><span class="date prayed">18</span><span class="date">19</span>
+        <span class="date">20</span><span class="date prayed">21</span><span class="date prayed today" aria-label="오늘 22일, 기도함">22</span><span class="date">23</span><span class="date">24</span><span class="date">25</span><span class="date">26</span>
+        <span class="date">27</span><span class="date">28</span><span class="date">29</span><span class="date">30</span><span class="date">31</span>
+      </div>
+    </section>
+    <div class="list">
+      <a class="list-item" href="#s-alarm"><svg class="icon"><use href="#i-bell"/></svg><span class="grow"><strong>기도 알림</strong><span>06:30 · 평일</span></span><svg class="icon"><use href="#i-next"/></svg></a>
+      <a class="list-item" href="#s-list"><svg class="icon"><use href="#i-heart"/></svg><span class="grow"><strong>감사 되돌아보기</strong><span>응답과 감사 모아 보기</span></span><svg class="icon"><use href="#i-next"/></svg></a>
+      <div class="list-item"><svg class="icon"><use href="#i-lock"/></svg><span class="grow"><strong>화면 잠금</strong><span>다음 단계에서 제공</span></span><span class="badge badge-archived">준비 중</span></div>
+    </div>
+    <p class="meta center">기도 기록은 이 기기에만 저장됩니다.</p>
+  </main>
+  <nav class="tabbar" aria-label="주 메뉴">
+    <a class="tab" href="#s-today"><span class="tab-icon"><svg class="icon"><use href="#i-today"/></svg></span>오늘</a>
+    <a class="tab" href="#s-list"><span class="tab-icon"><svg class="icon"><use href="#i-journal"/></svg></span>내 기도</a>
+    <a class="tab" href="#s-together"><span class="tab-icon"><svg class="icon"><use href="#i-together"/></svg></span>함께</a>
+    <a class="tab" href="#s-mission"><span class="tab-icon"><svg class="icon"><use href="#i-globe"/></svg></span>선교지</a>
+    <a class="tab active" aria-current="page" href="#s-me"><span class="tab-icon"><svg class="icon"><use href="#i-me"/></svg></span>나</a>
+  </nav>
+</div></section>
+
+<!-- ===== 11. 빈 상태·삭제 확인·토스트 ===== -->
+<section class="phone" id="s-states"><h2>11. 빈 상태 · 오류 · 토스트</h2>
+<div class="app">
+  <header class="app-header"><h1>내 기도</h1></header>
+  <main class="app-body stack">
+    <div class="empty"><svg class="icon icon-l"><use href="#i-journal"/></svg><p class="title">첫 기도제목을 적어 보세요</p><p class="meta">로그인 없이 이 기기에 저장됩니다.</p><button class="btn btn-primary"><svg class="icon"><use href="#i-plus"/></svg>기도제목 쓰기</button></div>
+    <div class="field"><label class="label" for="bad">제목</label><input class="input invalid" id="bad" aria-invalid="true" placeholder="예: 가족의 평안"><span class="error"><svg class="icon icon-s"><use href="#i-alert"/></svg>제목을 입력해 주세요.</span></div>
+    <div class="card"><p class="title">이 기도제목을 삭제할까요?</p><p class="meta">기록한 여정도 함께 지워지며 되돌릴 수 없습니다.</p><div class="btn-row"><button class="btn">취소</button><button class="btn btn-danger"><svg class="icon"><use href="#i-trash"/></svg>삭제</button></div></div>
+  </main>
+  <div class="toast" role="status"><svg class="icon"><use href="#i-check"/></svg>저장했습니다</div>
+</div></section>
+
+</div>
+</body>
+</html>

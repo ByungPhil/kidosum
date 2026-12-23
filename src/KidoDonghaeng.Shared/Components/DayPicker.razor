@@ -1,0 +1,18 @@
+<div class="days" role="group" aria-label="@Label">
+    @foreach (var day in Enum.GetValues<DayOfWeek>())
+    {
+        <button type="button" class="day" aria-pressed="@(Days.Contains(day) ? "true" : "false")" @onclick="() => Toggle(day)">@Format.Day(day)</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<DayOfWeek> Days { get; set; } = [];
+    [Parameter] public string Label { get; set; } = "요일";
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task Toggle(DayOfWeek day)
+    {
+        if (!Days.Remove(day)) Days.Add(day);
+        return Changed.InvokeAsync();
+    }
+}

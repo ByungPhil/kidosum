@@ -1,0 +1,118 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject AppSignals Signals
+@inject ReminderSync Reminders
+@inject IJSRuntime Js
+@inject PrayerStore Store
+@inject ToastService Toast
+@inject INotificationService Notifications
+@inject INativeTheme NativeTheme
+
+<div class="app">
+    @if (!_ready)
+    {
+        <main class="app-body"><p class="boot" role="status">기록을 불러오는 중…</p></main>
+    }
+    else
+    {
+        @if (Store.LoadWarning is { } warning)
+        {
+            <div class="notice notice-warn top-warning" role="alert">
+                <Icon Name="alert" />
+                <span class="grow">@warning</span>
+                @if (!Store.IsReadOnly)
+                {
+                    <button class="btn" @onclick="Store.DismissWarning">확인</button>
+                }
+            </div>
+        }
+        @Body
+    }
+    @if (Toast.Message is { } message)
+    {
+        <div class="toast @(Toast.IsError ? "toast-error" : null)" role="@(Toast.IsError ? "alert" : "status")">
+            <Icon Name="@(Toast.IsError ? "alert" : "check")" />@message
+        </div>
+    }
+</div>
+
+@code {
+    private bool _ready;
+    private DateOnly _day;
+    private PeriodicTimer? _ticker;
+    private DotNetObjectReference<MainLayout>? _self;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Toast.Changed += OnToast;
+        Signals.Resumed += OnResumed;
+        await Store.InitializeAsync();
+        _day = Store.Today;
+        _ready = true;
+        StateHasChanged();
+
+        _ticker = new PeriodicTimer(TimeSpan.FromSeconds(20));
+        _ = WatchDateAsync(_ticker);
+        // 알림 예약이 첫 화면을 막지 않도록 기다리지 않는다.
+        _ = SyncRemindersAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        var module = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/KidoDonghaeng.Shared/kido.js");
+        await module.InvokeVoidAsync("watch", _self);
+        await Js.InvokeVoidAsync("kidoTheme.watch", _self);
+    }
+
+    [JSInvokable]
+    public void OnVisible() => Signals.RaiseResumed();
+
+    [JSInvokable]
+    public void OnThemeApplied(string preference, string theme, string background) => NativeTheme.Apply(preference, theme, background);
+
+    [JSInvokable]
+    public async Task OnStorageChanged()
+    {
+        await Store.ReloadAsync();
+        Signals.RaiseRefresh();
+    }
+
+    private async Task SyncRemindersAsync()
+    {
+        await Task.Yield();
+        if (!Notifications.IsSupported || Store.IsReadOnly) return;
+        var result = await Reminders.RunAsync(Store.Data.Reminders, askPermission: false, replaceAll: false);
+        if (!result.Ok) Toast.Show(result.Message, true);
+        Signals.RaiseRefresh();
+    }
+
+    private void OnResumed() => _ = InvokeAsync(async () =>
+    {
+        if (!_ready) return;
+        _day = Store.Today;
+        Signals.RaiseRefresh();
+        await SyncRemindersAsync();
+    });
+
+    private async Task WatchDateAsync(PeriodicTimer ticker)
+    {
+        while (await ticker.WaitForNextTickAsync())
+        {
+            if (Store.Today == _day) continue;
+            _day = Store.Today;
+            await InvokeAsync(Signals.RaiseRefresh);
+        }
+    }
+
+    private void OnToast() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Toast.Changed -= OnToast;
+        Signals.Resumed -= OnResumed;
+        _ticker?.Dispose();
+        _self?.Dispose();
+    }
+}

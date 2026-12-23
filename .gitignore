@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+backup/
+dist/
+.claude/settings.local.json
+# 서명 키와 비밀 값은 올리지 않는다
+*.keystore
+*.jks
+*.pfx
+*.p12
+.env

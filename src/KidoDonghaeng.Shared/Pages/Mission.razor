@@ -1,0 +1,35 @@
+@page "/mission"
+@inject ToastService Toast
+
+<header class="app-header"><h1>선교지</h1><SampleBadge /></header>
+<main class="app-body stack">
+    <div class="notice"><Icon Name="info" /><span><strong>샘플 화면</strong>입니다. 가상의 선교사와 편지이며 실제 정보가 아닙니다.</span></div>
+    <article class="card card-urgent">
+        <span class="badge badge-urgent"><Icon Name="alert" Class="icon-s" />긴급 기도</span>
+        <p class="title">사역지 가정의 건강을 위해</p>
+        <p class="meta">요셉 선교사(가명) · 오늘</p>
+        <button class="btn btn-block" aria-pressed="@(_prayed ? "true" : "false")" @onclick="Toggle">
+            <Icon Name="@(_prayed ? "check" : "heart")" />@(_prayed ? "기도했어요" : "지금 기도하기")
+        </button>
+    </article>
+    <div class="section-head"><h2>기도편지</h2></div>
+    <article class="card">
+        <div class="row"><span class="avatar">요</span><div class="grow"><p class="title">12월 기도편지</p><p class="meta">요셉 선교사(가명)</p></div><span class="badge badge-mission"><Icon Name="lock" Class="icon-s" />승인 구독</span></div>
+        <p>성탄 모임이 평안하게 열리도록, 새로 만난 이웃들과의 관계를 위해 기도해 주세요.</p>
+    </article>
+    <article class="card">
+        <div class="row"><span class="avatar">한</span><div class="grow"><p class="title">언어 훈련 소식</p><p class="meta">한나 선교사(가명)</p></div><span class="badge badge-mission"><Icon Name="globe" Class="icon-s" />소식</span></div>
+        <p>두 번째 과정을 시작했습니다. 지치지 않도록 기도해 주세요.</p>
+    </article>
+</main>
+<TabBar />
+
+@code {
+    private bool _prayed;
+
+    private void Toggle()
+    {
+        _prayed = !_prayed;
+        Toast.Show("샘플이라 전송되지 않습니다");
+    }
+}

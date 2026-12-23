@@ -1,0 +1,94 @@
+@page "/prayers/new"
+@page "/prayers/{Id:guid}/edit"
+@inject PrayerStore Store
+@inject ToastService Toast
+@inject NavigationManager Nav
+
+<header class="app-header">
+    <a class="btn btn-icon btn-ghost" href="@BackUrl" aria-label="뒤로"><Icon Name="back" /></a>
+    <h1>@(Id is null ? "새 기도제목" : "기도제목 수정")</h1>
+</header>
+<main class="app-body stack-l">
+    @if (Id is not null && !_found)
+    {
+        <div class="empty"><p class="title">기도제목을 찾을 수 없습니다</p><a class="btn" href="prayers">목록으로</a></div>
+    }
+    else
+    {
+        <div class="field">
+            <label class="label" for="title">제목 (필수)</label>
+            <input class="input @(Invalid ? "invalid" : null)" id="title" maxlength="40" placeholder="예: 어머니의 건강 회복"
+                   aria-invalid="@(Invalid ? "true" : "false")" @bind="_title" @bind:event="oninput" @bind:after="() => _touched = true" />
+            @if (Invalid)
+            {
+                <span class="error"><Icon Name="alert" Class="icon-s" />제목을 입력해 주세요.</span>
+            }
+            <span class="help">40자까지</span>
+        </div>
+        <div class="field">
+            <label class="label" for="content">내용</label>
+            <textarea class="textarea" id="content" maxlength="2000" placeholder="무엇을 위해 기도하는지 적어 보세요" @bind="_content" @bind:event="oninput"></textarea>
+        </div>
+        <fieldset class="field">
+            <legend class="label">분류</legend>
+            <div class="chips">
+                @foreach (var c in Categories.All)
+                {
+                    <button type="button" class="chip" aria-pressed="@(_category == c ? "true" : "false")" @onclick="() => _category = c">@c</button>
+                }
+            </div>
+        </fieldset>
+        <fieldset class="field">
+            <legend class="label">기도하는 요일</legend>
+            <DayPicker Days="_days" Label="기도하는 요일" Changed="StateHasChanged" />
+            <span class="help">@(_days.Count == 0 ? "고르지 않으면 매일 오늘의 기도에 나옵니다." : $"{Format.Days(_days)}에 오늘의 기도에 나옵니다.")</span>
+        </fieldset>
+        <div class="field">
+            <label class="label" for="target">대상자</label>
+            <input class="input" id="target" maxlength="40" placeholder="예: 어머니" @bind="_target" @bind:event="oninput" />
+            <span class="help">다른 사람의 이름이나 병명은 당사자 동의를 받고 적어 주세요.</span>
+        </div>
+        <div class="field">
+            <label class="label" for="scope">공개 범위</label>
+            <select class="select" id="scope" disabled><option>나만 보기</option></select>
+            <span class="help">0단계에서는 이 기기에만 저장됩니다.</span>
+        </div>
+        <button class="btn btn-primary btn-l btn-block" disabled="@(string.IsNullOrWhiteSpace(_title) || _busy)" @onclick="Save">
+            <Icon Name="@(string.IsNullOrWhiteSpace(_title) ? "lock" : "check")" />@(string.IsNullOrWhiteSpace(_title) ? "제목을 입력하면 저장" : "저장")
+        </button>
+    }
+</main>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private string _title = "", _content = "", _target = "", _category = Categories.All[0];
+    private List<DayOfWeek> _days = [];
+    private bool _touched, _busy, _found;
+
+    private bool Invalid => _touched && string.IsNullOrWhiteSpace(_title);
+    private string BackUrl => Id is null ? "prayers" : $"prayers/{Id}";
+
+    protected override void OnInitialized()
+    {
+        if (Id is not { } id || Store.Find(id) is not { } p) return;
+        _found = true;
+        (_title, _content, _target, _category) = (p.Title, p.Content, p.Target, p.Category);
+        _days = [.. p.Days];
+    }
+
+    private async Task Save()
+    {
+        if (_busy) return;
+        _busy = true;
+        var draft = new PrayerDraft(_title, _content, _category, _target, _days);
+        var id = Id ?? Guid.Empty;
+        var ok = await Toast.TryAsync(async () =>
+        {
+            if (Id is null) id = await Store.AddPrayerAsync(draft);
+            else await Store.UpdatePrayerAsync(id, draft);
+        }, "저장했습니다");
+        _busy = false;
+        if (ok) Nav.NavigateTo($"prayers/{id}", replace: true);
+    }
+}
